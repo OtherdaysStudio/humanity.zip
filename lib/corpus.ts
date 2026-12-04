@@ -1,5 +1,5 @@
 import { liveFile, TOKENIZER } from "./file";
-import { esc, page } from "./page";
+import { esc, page, RULE } from "./page";
 
 // Ported 1:1 from placeholder/corpus.html (Lovish's design, 2026-12-04). Only the version, date, count and lines come from the live file.
 
@@ -18,9 +18,10 @@ export function corpusHtml(changed = process.env.FILE_CHANGED ?? "") {
       const ol = s.lines.length
         ? `\n      <ol${n >= 10 ? ' class="wide"' : ""}${start > 1 ? ` start="${start}"` : ""}>\n${s.lines.map((l) => `        <li id="${l.id}">${esc(l.text)}</li>`).join("\n")}\n      </ol>`
         : "";
-      return `    <section>\n      <h2>${esc(s.name)}</h2>${s.notes.map((t) => `\n      <p>${esc(t)}</p>`).join("")}${ol}\n    </section>`;
+      return `    <section>\n      <h2 class="scene">${esc(s.name)}</h2>${s.notes.map((t) => `\n      <p>${esc(t)}</p>`).join("")}${ol}\n    </section>`;
     });
-  const body = parts.join("\n");
+  // One divider, under the title block; the sections are short, so headings alone part them.
+  const body = `    ${RULE}\n` + parts.join("\n");
   const date = changed ? `\n    <p>Last Updated <time datetime="${changed.slice(0, 10)}">${frameDate(changed)}</time></p>` : "";
 
   return page({
@@ -31,7 +32,9 @@ export function corpusHtml(changed = process.env.FILE_CHANGED ?? "") {
 ol { list-style: decimal outside; }
 li { margin-left: 1.5em; }
 .wide li { margin-left: 2.5em; } /* a list that reaches "10." hangs its numbers deeper: 90 px, which breaks every line where the frame does */
-li + li, h2 + ol, h2 + p, p + ol { margin-top: calc(var(--lh) * 1em); }`,
+.parts > section + section > .scene { margin-top: calc(var(--lh) * 2em); }
+li + li, h2 + ol, h2 + p, p + ol { margin-top: calc(var(--lh) * 1em); }
+.meta > p { color: var(--ink2); } /* the date and the count sit back, as the personal site's dates do */`,
     body: `  <header class="meta">
     <h1>v${esc(parsed.version)} Seed</h1>${date}
     <p>${tokens.toLocaleString("en-GB")} tokens, counted in ${TOKENIZER}</p>

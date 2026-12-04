@@ -1,12 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CONTRIBUTORS } from "@/lib/file";
-import { contributedLine } from "@/lib/page";
+import { CONTRIBUTORS, liveFile } from "@/lib/file";
+import { AGENT_ROWS, cmd, contributors, RULE } from "@/lib/page";
 
-export const dynamic = "force-static";
-
-// The home page is Lovish's design (site/index.html), served as it is apart from the live count.
-export function GET() {
-  const html = readFileSync(join(process.cwd(), "site", "index.html"), "utf8").replace("{{contributors}}", contributedLine(CONTRIBUTORS));
+// The home page is Lovish's design (site/index.html). The count, the version and the install command come from the live server.
+export function GET(req: Request) {
+  const vars: Record<string, string> = {
+    contributors: contributors(CONTRIBUTORS),
+    version: liveFile().parsed.version,
+    install: cmd(`claude mcp add --transport http humanity ${new URL(req.url).origin}/mcp`),
+    agents: AGENT_ROWS,
+    rule: RULE,
+  };
+  const html = readFileSync(join(process.cwd(), "site", "index.html"), "utf8").replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

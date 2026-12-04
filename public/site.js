@@ -150,10 +150,33 @@ let marksFrame, resizing;
 new ResizeObserver(() => { cancelAnimationFrame(marksFrame); marksFrame = requestAnimationFrame(drawMarks); }).observe(art);
 addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(penLines, 150); });
 
+// From the personal site: copy puts only the command on the clipboard, and says so for a moment.
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.cmd button');
+  if (!b) return;
+  const cmd = b.closest('.cmd').querySelector('code').textContent;
+  try { await navigator.clipboard.writeText(cmd); b.textContent = 'copied'; } catch (err) { b.textContent = 'select it'; }
+  setTimeout(() => { b.textContent = 'copy'; }, 1600);
+});
+
+// From the personal site: contents rows. The leaders ink over one strike per dot; a row once inked stays inked.
+for (const row of document.querySelectorAll('.row')) {
+  const dots = row.querySelector('.dots'), key = row.href + row.textContent;
+  const count = () => dots.style.setProperty('--n', Math.max(1, Math.round(dots.clientWidth / 7)));
+  row.addEventListener('pointerenter', () => {
+    count();
+    if (inked.has(key)) return;
+    inked.add(key); wear.ink = [...inked]; keep();
+    requestAnimationFrame(() => row.classList.add('inked'));
+  });
+  row.addEventListener('focus', count);
+  if (inked.has(key)) { row.classList.add('inked'); requestAnimationFrame(count); }
+}
+
 // Copying a passage brings its source along. A word copies as it is.
 document.addEventListener('copy', e => {
   const text = getSelection().toString();
-  if (text.length < 60 || getSelection().anchorNode?.parentElement?.closest('code')) return; // a command copies bare, or the paste would run the source line too
+  if (text.length < 60 || getSelection().anchorNode?.parentElement?.closest('.cmd')) return; // a command copies clean, as on the personal site
   e.clipboardData.setData('text/plain', `${text}\n\nFrom humanity.zip, ${location.href.split('#')[0]}`);
   e.preventDefault();
 });

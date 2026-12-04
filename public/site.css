@@ -56,8 +56,73 @@ html.penned article :is(p, li)::selection, html.penned article :is(p, li) *::sel
 @keyframes bleed { from { stroke-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .marks .wet { animation: none; } }
 
-/* Links read as the text around them; the pen underline (.u) is their mark. */
+/* Hierarchy and page turns, ported from the personal site (PersonalWebsite/index.html; Lovish, 2026-12-04:
+   "use the page changes from the original personalsite project"). Sizes are its 18 px scale in em: notes 15/18. */
+:root { --ink2: #757575; --well: #F5F5F5; }
 a { color: inherit; text-decoration: none; }
 a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
-/* A command to copy: one click selects all of it, and it wraps anywhere rather than run off the column. */
-code { display: block; font: inherit; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.scene, .parts h2 { letter-spacing: .05em; text-transform: uppercase; } /* headings: capitals in the text face, tracked, never bigger */
+.note { color: var(--ink2); font-size: .83333em; line-height: 1.46667; text-wrap: pretty; } /* side matter: the text face, smaller and grey */
+.note a { color: var(--ink); }
+
+/* Contents rows: a title, dot leaders, and its end. On hover the dots go over again in ink, one strike per dot. */
+.rows { margin-top: calc(var(--lh) * 1em); }
+.row { display: block; padding: .375em 0; }
+.row .head { display: flex; align-items: baseline; }
+.row .head span:first-child { min-width: 0; }
+.row .dots { position: relative; flex: 1; min-width: 1.5em; height: 3px; margin: 0 .35em; color: var(--ink2);
+  background: radial-gradient(circle, currentColor .9px, transparent 1.3px) left bottom / 7px 3px repeat-x; } /* slop-lint-disable-line web-bar: the personal site's dot leaders, Lovish 2026-12-04 */
+.row .dots::after { content: ""; position: absolute; inset: 0; width: 0; opacity: 0; transition: opacity .2s, width 0s .2s;
+  background: radial-gradient(circle, var(--ink) .9px, transparent 1.3px) left bottom / 7px 3px repeat-x; }
+.row.inked .dots::after, .row:hover .dots::after, .row:focus-visible .dots::after { width: 100%; opacity: 1; transition: width .22s steps(var(--n, 30), end), opacity 0s; }
+.row .end { flex-shrink: 0; width: 5.39858em; text-align: right; color: var(--ink2); } /* a fixed box, so its left edge sits on a column line (the grid pitch is .5em) */
+
+/* A command: Lovish's well (2026-12-04 mock, "Contribute to Humanity"). A flat grey fill, the command in the text face,
+   and "copy" inside it on the right. The command wraps anywhere, so the whole address shows at every width. */
+.cmd { display: flex; align-items: baseline; gap: .75em; padding: .41667em .66667em; border-radius: 8px; background: var(--well); }
+.cmd code { flex: 1; min-width: 0; font: inherit; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.cmd button { flex: none; font: inherit; color: var(--ink); background: none; border: 0; padding: 0; min-height: 44px; margin: -.5em 0; cursor: pointer; }
+.cmd button:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+* + .cmd, .cmd + * { margin-top: calc(var(--lh) * .5em); }
+
+/* Script form, from the personal site's home: a divider, a section heading (.scene), then a name (.char), what it is
+   (.paren), one line (.line) and the link on the right (.trans). Lovish, 2026-12-04: "use dividers or indents like this".
+   This column is 15.4em, about the personal site's phone width, so the indents are its phone indents at every width. */
+.date { color: var(--ink2); }
+.rule { filter: url(#ink); display: block; width: 8.39858em; height: .5em; margin: calc(var(--lh) * 3em) auto 0; fill: none; stroke: var(--ink2); stroke-linecap: round; } /* slop-lint-disable-line web-bar: the personal site's divider, Lovish 2026-12-04 "use dividers or indents like this" */
+.rule path { stroke-width: .7; }
+.rule circle { stroke-width: 1; }
+.scene { margin-top: calc(var(--lh) * 3em); }
+.char, .trans { letter-spacing: .05em; }
+.scene + *, .char + .paren + .line + .trans, h1 + p, .date + h1 { margin-top: calc(var(--lh) * 1em); }
+.char { margin-left: 4.5em; } /* the personal site's phone indents (30%, 18%, 8%), snapped to the .5em grid */
+.paren { margin-left: 3em; width: 9.5em; }
+.line { margin-left: 1em; width: 13em; text-wrap: balance; }
+.trans { text-align: right; }
+
+/* Letterpress: a pressed link sinks half a pixel and its ink spreads, then lifts on release. */
+article a { position: relative; top: 0; transition: top .16s ease-out, text-shadow .16s ease-out; }
+article a:active { top: .5px; text-shadow: .3px 0 currentColor; transition-duration: 0s; }
+
+/* Turning a page. A fold line travels across the page from the right; the part past the fold curls back as the blank
+   back of the page, shaded from its far edge to the bright bend. The next page lies beneath and takes a soft shadow
+   just past the fold. Going back lays the page down again from the left. One clock (turn.js) drives the fold (--x),
+   the clip of the turning page and the sheet, so they never drift apart. Here each page is its own document. */
+@view-transition { navigation: auto; }
+@property --x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+:root[data-turn] body { transition: none; } /* the arriving page is shown at once, under the turn */
+:root[data-turn]::view-transition-old(root), :root[data-turn]::view-transition-new(root) { animation: none; }
+:root[data-turn="fwd"]::view-transition-old(root) { z-index: 1; clip-path: inset(0 calc(100vw - var(--x)) 0 0); }
+:root[data-turn="back"]::view-transition-new(root) { clip-path: inset(0 calc(100vw - var(--x)) 0 0); }
+::view-transition-group(turn), ::view-transition-new(turn), ::view-transition-old(turn) { animation: none; }
+::view-transition-group(turn) { z-index: 2; }
+.turn { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; view-transition-name: turn; }
+.turn .leaf { position: absolute; top: 0; bottom: 0; left: calc(2 * var(--x) - 100vw); width: calc(100vw - var(--x));
+  background: linear-gradient(to right, var(--line), var(--page) 40%, var(--page) 90%, var(--line));
+  box-shadow: -6px 0 18px rgb(0 0 0 / .07); } /* slop-lint-disable-line Lovish asked for a real page turn: the curled leaf's own shadow */
+.turn .cast { position: absolute; top: 0; bottom: 0; left: var(--x); width: 56px; opacity: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / .11), transparent); } /* slop-lint-disable-line Lovish asked for a real page turn: the shadow the lifted leaf casts */
+@media (prefers-reduced-motion: reduce) {
+  article a:active { top: 0; }
+  .row:hover .dots::after, .row:focus-visible .dots::after { transition: none; }
+}
