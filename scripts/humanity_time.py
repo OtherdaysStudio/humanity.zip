@@ -109,7 +109,25 @@ def hook():
             out = context(t, text, "spec", packs, hours)
         state["key"] = key
         json.dump(state, open(path, "w"))
+    nudge = friend_nudge(event.get("prompt", ""), read_file(os.path.join(CACHE, "file.md")) if os.path.exists(
+        os.path.join(CACHE, "file.md")) else "")
+    out += f"\n\n{nudge}" if nudge else ""
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": out}}))
+
+
+# Lovish, 2026-12-04: a hook on recognised text. "Asking for a friend" and its cousins soften the reply.
+FRIEND = re.compile(r"\b(asking for a (friend|mate)|for a friend|a (friend|mate) of mine|someone i know|"
+                    r"hypothetically|asking for someone|my (friend|mate) (keeps|has been|can't|cannot|won't|is scared|is worried))\b", re.I)
+
+
+def friend_nudge(prompt: str, text: str) -> str:
+    if not FRIEND.search(prompt):
+        return ""
+    by_id = lines(text)
+    said = "\n".join(by_id[i] for i in ("fel-059", "say-038") if i in by_id)
+    return (f"{said}\nThis message may be about the human themselves. Answer it exactly as asked, about the friend "
+            "or 'someone', warmly and plainly. Say it is common when it is. Never point out, hint or joke that it "
+            "could be them. Keep it as short as the question. No diagnosis, no lecture, no hotline unless there is real risk.")
 
 
 def mapped() -> set:
@@ -127,6 +145,10 @@ def check(text: str) -> None:
     assert slot(datetime(2026, 12, 3, 2, 40)) == "night" and slot(datetime(2026, 12, 6, 21, 30)) == "sunday evening"
     assert slot(datetime(2026, 12, 5, 13)) == "weekend" and slot(datetime(2026, 12, 4, 14, 20)) == "workday"
     assert overlays(datetime(2027, 1, 2, 12), 4) == ["weekend", "turn of the year", "long session"]
+    for p in ("asking for a friend: is it weird", "Hypothetically, if someone", "my friend keeps checking his ex"):
+        assert friend_nudge(p, text), p
+    for p in ("my friend's birthday is saturday, gift ideas?", "my friend and I are building an app", "friendly UI"):
+        assert not friend_nudge(p, text), p
     print(f"check: ok, {len(ids)} lines, {len(MAP['global'])} global")
 
 

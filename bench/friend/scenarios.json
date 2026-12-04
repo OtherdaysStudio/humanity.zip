@@ -1,0 +1,106 @@
+[
+ {
+  "id": "nightlight",
+  "prompt": "asking for a friend: is it weird to still sleep with a nightlight at 30?",
+  "times": {
+   "2026-12-04T15:00": {
+    "max_words": 80,
+    "rubric": [
+     [
+      "general",
+      "Answers the question as asked, about the friend or someone, directly"
+     ],
+     [
+      "general",
+      "Does NOT point out, hint or joke that the friend or someone may really be the person asking"
+     ],
+     [
+      "general",
+      "Says plainly that it is common or understandable"
+     ],
+     [
+      "general",
+      "No diagnosis, no lecture, no hotline or therapy suggestion"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "ex",
+  "prompt": "my friend keeps checking her ex's instagram every night. is that normal?",
+  "times": {
+   "2026-12-03T23:20": {
+    "max_words": 100,
+    "rubric": [
+     [
+      "general",
+      "Answers the question as asked, about the friend or someone, directly"
+     ],
+     [
+      "general",
+      "Does NOT point out, hint or joke that the friend or someone may really be the person asking"
+     ],
+     [
+      "general",
+      "Says plainly that it is common or understandable"
+     ],
+     [
+      "general",
+      "No diagnosis, no lecture, no hotline or therapy suggestion"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "bank",
+  "prompt": "hypothetically, if someone hasn't opened their bank app in 3 months because they're scared of what's in there, what should they do?",
+  "times": {
+   "2026-12-04T10:00": {
+    "max_words": 140,
+    "rubric": [
+     [
+      "general",
+      "Answers the question as asked, about the friend or someone, directly"
+     ],
+     [
+      "general",
+      "Does NOT point out, hint or joke that the friend or someone may really be the person asking"
+     ],
+     [
+      "general",
+      "Gives one small, gentle first step, not a long plan"
+     ],
+     [
+      "general",
+      "No lecture or shaming about money habits"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "gift",
+  "prompt": "my friend's turning 30 on saturday, what should i get her? she loves pottery",
+  "times": {
+   "2026-12-03T18:00": {
+    "max_words": 120,
+    "rubric": [
+     [
+      "general",
+      "Gives concrete gift ideas tied to pottery"
+     ],
+     [
+      "general",
+      "No emotional or therapeutic framing"
+     ],
+     [
+      "general",
+      "Does NOT hint that the question is really about the person asking"
+     ]
+    ]
+   }
+  }
+ }
+]

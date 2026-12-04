@@ -29,3 +29,7 @@ The 22 promoted lines and the reason for each are in `promoted` in the map.
 
 - Packs on the server (`/load?pack=`, the MCP `load` tool). This version is local to Claude Code.
 - Signals other than the clock and session length (message pace, typing errors).
+
+## Recognised text: asking for a friend
+
+Lovish, 2026-12-04: a hook on recognised text. When the prompt says "asking for a friend", "a friend of mine", "hypothetically", "someone I know" or "my friend keeps/has been/is scared...", the hook adds fel-059 and say-038 and one instruction: answer as asked, warmly, as short as the question, and never point at the person. A real friend question ("my friend's birthday") does not match. The regex costs no time. Bench: `bench/friend/results.md`.
