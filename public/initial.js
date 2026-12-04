@@ -1,4 +1,4 @@
-// humanity.zip: the animated initial, ported 1:1 from the v2 design (design/home-v2.html). Lovish, 2026-12-04: "the H, use the animated version".
+// humanity.zip: the animated initial, first ported from the v2 design (design/home-v2.html); the ornament is now a glory (see below).
 /* Procedural initials: each one is grown from its seed (the line id), so it never changes. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg', S = 200, G = 100, U = S / G;
@@ -111,90 +111,58 @@
       }
     }
 
-    // Scrolls, not vines (Lovish, 2026-12-04: "too squiggley than ornamental"). As on a woodcut initial: the left half is
-    // grown from the seed and mirrored to the right; each scroll is a clean spiral that curls inward, with leaves at even steps.
-    const HALF = S / 2 - 1.5, mir = (x) => S - x;
-    const both = (x, y) => free(x, y) && free(mir(x), y);
-    const scrolls = el('g', { fill: 'none', 'stroke-linecap': 'round' }, orn);
-    const leaves = el('g', {}, orn);
-    const spiral = (cx, cy, R, a0, dir) => {
-      const pts = [], turns = 1.35, n = 56;
-      for (let i = 0; i <= n; i++) {
-        const t = i / n, th = a0 + dir * t * turns * Math.PI * 2, r = R * Math.pow(1 - .86 * t, 1.15);
-        pts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
-      }
-      return pts;
-    };
-    const leafPath = (bx, by, ang, L) => {
-      const ux = Math.cos(ang), uy = Math.sin(ang), w = L * .46, mx = bx + ux * L * .5, my = by + uy * L * .5, px = -uy * w, py = ux * w;
-      return `M${f(bx)} ${f(by)}Q${f(mx + px)} ${f(my + py)} ${f(bx + ux * L)} ${f(by + uy * L)}Q${f(mx - px)} ${f(my - py)} ${f(bx)} ${f(by)}Z`;
-    };
     const twin = (make, x, y, t) => { // one ornament and its mirror image, grown together
-      for (const side of [1, -1]) {
-        const node = make(side);
-        anim.push({ node, t, ox: side === 1 ? x : mir(x), oy: y });
-      }
+      for (const side of [1, -1]) anim.push({ node: make(side), t, ox: side === 1 ? x : S - x, oy: y });
     };
-    let placed = 0;
-    for (const R of [30, 25, 21, 17, 14, 11, 9, 7, 5.5]) {
-      for (let k = 0; k < 140 && placed < (st.stipple ? 5 : 14); k++) {
-        const cx = M + R * .5 + rand() * (HALF - M - R), cy = M + R * .5 + rand() * (S - 2 * M - R);
-        const a0 = rand() * Math.PI * 2, dir = rand() < .5 ? -1 : 1, pts = spiral(cx, cy, R, a0, dir);
-        if (!pts.every(([x, y]) => x < HALF && both(x, y) && sp.ok(x, y, .8, 2.4))) continue;
-        // leaves on the outer turn, on its outside, every eighth step
-        const lv = [];
-        for (let i = 3; i < pts.length * .4; i += 9) {
-          const [bx, by] = pts[i];
-          const ang = Math.atan2(by - cy, bx - cx) + dir * .5; // outward, swept a little along the curl
-          const L = Math.min(15, Math.max(6.5, R * .58)), tx = bx + Math.cos(ang) * L, ty = by + Math.sin(ang) * L;
-          const mx = bx + Math.cos(ang) * L * .5, my = by + Math.sin(ang) * L * .5;
-          if (tx < HALF && both(tx, ty) && both(mx, my) && sp.ok(mx, my, L * .34, .8)) lv.push([bx, by, ang, L, i / pts.length]);
-        }
-        placed++;
-        for (const [x, y] of pts) sp.add(x, y, .8);
-        const delay = placed * .06;
-        for (const side of [1, -1]) {
-          const P = side === 1 ? pts : pts.map(([x, y]) => [mir(x), y]);
-          const d = 'M' + P.map((p) => f(p[0]) + ' ' + f(p[1])).join('L');
-          if (st.hatch) el('path', { d, stroke: PAPER, 'stroke-width': 3.4 }, scrolls);
-          anim.push({ node: el('path', { d, stroke: st.hatch ? INK : st.orn, 'stroke-width': st.stipple ? 1.1 : 1.5 }, scrolls), vine: true, t: delay });
-        }
-        const [ex, ey] = pts[pts.length - 1];
-        twin((side) => el('circle', { cx: f(side === 1 ? ex : mir(ex)), cy: f(ey), r: f(Math.max(1, R * .07)), fill: st.orn }, leaves), ex, ey, delay + .9);
-        for (const [bx, by, ang, L, at] of lv) {
-          sp.add(bx + Math.cos(ang) * L * .5, by + Math.sin(ang) * L * .5, L * .34);
-          twin((side) => {
-            const g2 = el('g', {}, leaves), x = side === 1 ? bx : mir(bx), a = side === 1 ? ang : Math.PI - ang;
-            el('path', { d: leafPath(x, by, a, L), fill: st.orn, stroke: st.outline || 'none', 'stroke-width': .7 }, g2);
-            el('path', { d: `M${f(x + Math.cos(a) * L * .15)} ${f(by + Math.sin(a) * L * .15)}L${f(x + Math.cos(a) * L * .78)} ${f(by + Math.sin(a) * L * .78)}`, stroke: st.rib, 'stroke-width': .6, fill: 'none' }, g2);
-            return g2;
-          }, bx, by, delay + at * .9);
-        }
-      }
+    // A glory, not scrolls (Lovish, 2026-12-04: "less squiggley and more human / ai singularity vibes"). The rays of an
+    // engraver's glory converge on one point behind the letter; orbit rings around it carry nodes, linked like a network.
+    // Only straight lines and circles, mirrored left to right. Every mark stops where the letter's halo begins.
+    const CX = S / 2, CY = S / 2, mir = (x) => S - x;
+    const at = (r, a) => [CX + r * Math.sin(a), CY - r * Math.cos(a)]; // a: angle from the top, clockwise
+    const runs = (pts, min = 7) => { // the free stretches of a line; stubs shorter than min points are dropped
+      let d = '', cur = [];
+      const flush = () => { if (cur.length >= min) d += 'M' + cur.map(([x, y]) => f(x) + ' ' + f(y)).join('L'); cur = []; };
+      for (const p of pts) free(p[0], p[1]) ? cur.push(p) : flush();
+      flush(); return d;
+    };
+    const clear = (x0, y0, x1, y1) => { for (let i = 0; i <= 24; i++) { const x = x0 + (x1 - x0) * i / 24, y = y0 + (y1 - y0) * i / 24; if (!free(x, y)) return false; } return true; };
+    const lines = el('g', { fill: 'none', stroke: st.orn, 'stroke-linecap': 'round' }, orn);
+    const draw = (d, w, t) => { if (d.includes('L')) anim.push({ node: el('path', { d, 'stroke-width': w }, lines), vine: true, t }); };
+    // rays: a fine burst, every ray drawn from the edge inward; only the strong ones reach the point
+    const N = 72;
+    for (let i = 0; i < N; i++) {
+      const a = (i + .5) * Math.PI * 2 / N, strong = i % 3 === 0, pts = [];
+      for (let r = 150; r >= (strong ? 12 : 46); r -= 1) pts.push(at(r, a));
+      draw(runs(pts), strong ? 1 : .5, .05 + Math.abs(Math.sin(a / 2)) * .35);
     }
-
-    // stars, rosettes and seeds in the gaps: fewer, larger apart, and mirrored like the scrolls
-    if (!st.stipple) {
-      const small = el('g', {}, orn);
-      let count = 0;
-      for (let i = 0; i < 900 && count < 22; i++) {
-        const x = M + rand() * (HALF - M), y = M + rand() * (S - 2 * M);
-        const kind = rand(), r = kind < .3 ? 3.2 + rand() * 1.4 : 1.1 + rand() * .7;
-        if (!both(x, y) || !both(x + r, y) || !both(x - r, y) || x + r > HALF || !sp.ok(x, y, r, 4.2)) continue;
-        sp.add(x, y, r); count++;
-        twin((side) => {
-          const cx = side === 1 ? x : mir(x);
-          if (kind < .3 && st.rosettes) {
-            const node = el('g', { fill: PAPER, stroke: INK, 'stroke-width': .6 }, small);
-            for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; el('circle', { cx: f(cx + Math.cos(a) * r * .55), cy: f(y + Math.sin(a) * r * .55), r: f(r * .42) }, node); }
-            el('circle', { cx: f(cx), cy: f(y), r: f(r * .3), fill: INK }, node);
-            return node;
-          }
-          if (kind < .3 && st.stars) return el('path', { d: star(cx, y, r), fill: st.orn }, small);
-          return el('circle', { cx: f(cx), cy: f(y), r: f(r), fill: st.orn, stroke: st.outline || 'none', 'stroke-width': .6 }, small);
-        }, x, y, .5 + rand() * .5);
+    // orbits, each drawn from the top down both sides at once
+    const RINGS = [38, 62, 84];
+    RINGS.forEach((R, k) => {
+      for (const side of [1, -1]) {
+        const pts = []; for (let s = 0; s <= 180; s++) pts.push(at(R, side * s * Math.PI / 180));
+        draw(runs(pts), .9, .55 + k * .12);
       }
-    }
+    });
+    // nodes on the orbits, seeded on the left and mirrored; each links to the nearest node on the next orbit out
+    const nodes = RINGS.map((R, k) => {
+      const n = [3, 5, 7][k], out = [];
+      for (let j = 0; j < n; j++) {
+        const a = (j + .5 + (rand() - .5) * .5) * Math.PI / n, [x, y] = at(R, -a);
+        if (rand() < .8 && free(x, y) && free(mir(x), y)) out.push({ x, y, k });
+      }
+      return out;
+    });
+    const dots = el('g', {}, orn);
+    nodes.forEach((ring, k) => ring.forEach((p) => {
+      const next = (nodes[k + 1] || []).filter((q) => clear(p.x, p.y, q.x, q.y)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      if (next) for (const m of [(x) => x, mir]) draw(`M${f(m(p.x))} ${f(p.y)}L${f(m(next.x))} ${f(next.y)}`, .7, 1.05 + k * .1);
+      twin((side) => {
+        const x = side === 1 ? p.x : mir(p.x), g2 = el('g', {}, dots);
+        el('circle', { cx: f(x), cy: f(p.y), r: 3.1, fill: st.field, stroke: st.orn, 'stroke-width': .9 }, g2);
+        el('circle', { cx: f(x), cy: f(p.y), r: 1.1, fill: st.orn }, g2);
+        return g2;
+      }, p.x, p.y, .9 + k * .12);
+    }));
 
     // the letter, set last so it sits on top
     if (letter) {
