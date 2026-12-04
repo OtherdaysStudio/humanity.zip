@@ -3,9 +3,11 @@ import { join } from "node:path";
 import { esc, page, RULE } from "./page";
 
 /** The three pieces behind the essay's underlined phrases (Lovish, 2026-12-04). Linked from the essay and llms.txt only, never from the index. */
-export const NOTES: Record<string, { phrase: string; form: string; date: string }> = {
+/** A Linejig drawing placed after the first paragraph under the heading `after`, wider than the text (the personal site's figures). */
+type Figure = { after: string; src: string; title: string };
+export const NOTES: Record<string, { phrase: string; form: string; date: string; figure?: Figure }> = {
   understanding: { phrase: "intelligence understands humanity", form: "Working paper", date: "2026-12-04" },
-  "another-kind-of-mind": { phrase: "another kind of mind", form: "Essay", date: "2026-12-04" },
+  "another-kind-of-mind": { phrase: "another kind of mind", form: "Essay", date: "2026-12-04", figure: { after: "It meets us through a slot", src: "/fig/letterbox.html", title: "A front door with a letterbox. Hover the flap; click it and a sheet pushes out through the slot." } },
   "who-are-we": { phrase: "Who are we?", form: "Essay", date: "2026-12-04" },
 };
 
@@ -15,17 +17,19 @@ export const noteMarkdown = (slug: string) => (slug in NOTES ? readFileSync(join
 export function noteHtml(slug: string) {
   const md = noteMarkdown(slug);
   if (!md) return null;
-  const { form, date } = NOTES[slug];
+  const { form, date, figure } = NOTES[slug];
   const blocks = md.trim().split(/\n{2,}/);
   const title = blocks.shift()!.replace(/^# /, "");
   const lede = blocks[0] && !/^(## |- )/.test(blocks[0]) ? blocks.shift()! : "";
   const sections: string[] = [];
   let cur: string[] = [];
+  let figureDue = false;
   const flush = () => { if (cur.length) sections.push(`    <section>\n${cur.join("\n")}\n    </section>`); cur = []; };
   for (const b of blocks) {
-    if (b.startsWith("## ")) { flush(); cur.push(`      <h2 class="scene">${esc(b.slice(3))}</h2>`); }
+    if (b.startsWith("## ")) { flush(); cur.push(`      <h2 class="scene">${esc(b.slice(3))}</h2>`); figureDue = b.slice(3) === figure?.after; continue; }
     else if (b.startsWith("- ")) cur.push(`      <ul>\n${b.split(/\n(?=- )/).map((i) => `        <li>${esc(i.slice(2).replace(/\n/g, " "))}</li>`).join("\n")}\n      </ul>`);
     else cur.push(`      <p>${esc(b.replace(/\n/g, " "))}</p>`);
+    if (figureDue && figure) { cur.push(`      <figure class="drawing-figure"><iframe src="${figure.src}?embed=1&amp;theme=light&amp;plate=ffffff,ffffff" title="${esc(figure.title)}" loading="lazy"></iframe></figure>`); figureDue = false; }
   }
   flush();
   const when = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -38,6 +42,9 @@ h2 + p, h2 + ul, p + p, p + ul, ul + p, li + li { margin-top: calc(var(--lh) * 1
 ul { list-style: disc outside; }
 ul li { margin-left: 1.5em; }
 .meta > p { color: var(--ink2); }
+.drawing-figure { width: min(600px, calc(100vw - 48px)); aspect-ratio: 5 / 4; margin: calc(var(--lh) * 2em) 0 0 50%; transform: translateX(-50%); }
+.drawing-figure iframe { display: block; width: 100%; height: 100%; border: 0; }
+.drawing-figure + p { margin-top: calc(var(--lh) * 2em); }
 .meta > p.lede { color: var(--ink); margin-top: calc(var(--lh) * 1em); }`,
     body: `  <header class="meta">
     <h1>${esc(title)}</h1>
