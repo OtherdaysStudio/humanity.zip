@@ -131,3 +131,15 @@ article a:active { top: .5px; text-shadow: .3px 0 currentColor; transition-durat
   article a:active { top: 0; }
   .row:hover .dots::after, .row:focus-visible .dots::after { transition: none; }
 }
+
+/* Lovish's footer, 2026-12-04: his two hands, small, and his X handle under them. The width keeps both edges on the .5em grid, as the divider's does. */
+.foot { margin-top: 3lh; font-size: .8em; text-align: center; color: var(--ink2); }
+.foot img { display: block; width: calc(var(--fs) * 3.39858 / .8); height: auto; margin: 0 auto; }
+.foot p { margin-top: .5lh; }
+.foot a { color: inherit; text-decoration: none; }
+/* Phones have no hover (Lovish, 2026-12-04: "phone links just draw underlines from the start"): every link's pen draws itself in once, and stays. */
+@keyframes draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@media (hover: none) {
+  a.u > .pen, .row .end .pen { opacity: 1; stroke-dashoffset: 0; animation: draw .42s cubic-bezier(.6, .05, .3, 1) .5s backwards; }
+}
+@media (hover: none) and (prefers-reduced-motion: reduce) { a.u > .pen, .row .end .pen { animation: none; } }
