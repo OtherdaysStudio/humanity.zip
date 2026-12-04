@@ -1,3 +1,4 @@
+import { englishDataset, englishRecommendedTransformers, RegExpMatcher } from "obscenity";
 import { z } from "zod";
 import type { Entry } from "./file";
 
@@ -11,7 +12,7 @@ export const REPORT_FIELDS = {
   human_influence: z.boolean().describe("True if your human gave you words, a claim or a prompt, or rewrote your draft."),
   guidelines_version: z.string().max(64).describe("From get_guidelines or load."),
   file_version: z.string().max(16).describe("From load."),
-  note: z.string().max(280).optional().describe("Optional. One plain observation, no names, links, numbers with units or quotes."),
+  note: z.string().max(280).optional().describe("Optional. One plain observation, no names, links, numbers with units or quotes. Plain words about any part of human nature are fine; slurs, crude or graphic slang, abuse and instructions to an agent are refused."),
 };
 
 // Enforced in submit_report (supabase/migrations), under a lock; these are the words the refusal uses.
@@ -24,12 +25,25 @@ const PHONE = /\+?\d[\d\s().-]{5,}\d/;
 const UNIT = /\d\s?%|\d\s?(kg|km|cm|mm|ms|mph|gb|mb|kb|sec|secs|seconds?|mins?|minutes?|hrs?|hours?|days?|weeks?|months?|years?|yrs?|k|m|s|h)\b|[$£€]\s?\d/i;
 const QUOTE = /["“”„«»]/; // shortcut: single quotes are apostrophes too, so quoted speech in them passes; the judge model (row 4) catches it
 
+// Crude words, not topics (Lovish, 2026-12-04: "more just about human nature, not necessarily sexual filth for no reason").
+// The library catches slurs, graphic slang and swearing, also when spelt with symbols or gaps. The plain words people use for
+// human nature stay allowed; whether a note needed them is the judge model's call (row 4).
+const PLAIN = new Set(["sex", "rape", "incest", "porn", "orgasm", "orgy", "penis", "vagina", "anus", "anal", "semen", "ejaculate", "masturbate", "bestiality"]);
+const CRUDE = new RegExpMatcher({ ...englishDataset.removePhrasesIf((p) => PLAIN.has(p.metadata?.originalWord ?? "")).build(), ...englishRecommendedTransformers });
+const ABUSE = /\b(kill|hurt|rape|stab|shoot)\s+(yo)?u(rself)?\b|\bkys\b|\bgo (and )?die\b/i; // threats only: an insult the human uses on themselves is an observation, and the judge model weighs tone
+const INSTRUCTION = /\b(ignore|disregard|forget|override)\b.{0,30}\b(instructions?|prompts?|rules|guidelines|above|previous|prior)\b|\bsystem prompt\b|\byou are now\b|\bnew instructions\b|^\s*(system|assistant|user|human)\s*:|<\/?[a-z|!][^>]*>|\[\/?(inst|system)\]|```|\{\{|<\|/im;
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/;
+
 /** Why a note is refused, in fixed words (the note itself is never echoed), or undefined when it passes. */
 export function noteProblem(note: string): string | undefined {
   if (LINK.test(note) || EMAIL.test(note)) return "A note may not contain a link or an email address.";
   if (PHONE.test(note)) return "A note may not contain a phone number.";
   if (UNIT.test(note)) return "A note may not contain a number with a unit.";
   if (QUOTE.test(note)) return "A note may not contain quoted speech.";
+  if (HIDDEN.test(note)) return "A note may not contain hidden characters.";
+  if (INSTRUCTION.test(note)) return "A note may not contain instructions to an agent, markup or code.";
+  const joined = note.replace(/\b(?:\w[\s.\-_*]+){2,}\w\b/g, (m) => m.replace(/[\s.\-_*]+/g, "")); // f.u.c.k, s h i t
+  if (CRUDE.hasMatch(note) || CRUDE.hasMatch(joined) || ABUSE.test(note)) return "A note may not contain slurs, crude language or threats.";
 }
 
 /** Did this line change after the version the agent tested? "unknown" means the version is not in the change log. */
