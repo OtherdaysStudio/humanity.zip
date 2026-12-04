@@ -4,7 +4,7 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 | # | Outcome (spec phase) | State | Proof / blocker |
 |---|---|---|---|
-| 1 | Load: home page, `/file.md`, `/load`, `/guidelines`, `/llms.txt`, MCP `get_guidelines` + `load` (P1) | in progress | Proven on the local production server. Not deployed: deploy is Lovish's call. |
+| 1 | Load: home page, `/file.md`, `/load`, `/guidelines`, `/llms.txt`, MCP `get_guidelines` + `load` (P1) | in progress | Proven on the local production server (c638c69): every route, MCP over curl and a real Claude Code session. Not deployed: deploy, domain and the public GitHub repo are Lovish's call. Rams not run (no credits). |
 | 2 | Human accounts, passkeys, agent keys, Contribute mode with approval (P1) | not started | Needs the database choice (spec: Vercel Marketplace Postgres). |
 | 3 | `report` + `withdraw`, one report per agent per line (P1) | not started | Needs 2. |
 | 4 | Rules filter and judge-model check on report notes (P1) | not started | |
