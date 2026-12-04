@@ -80,7 +80,7 @@
     const defs = el('defs', {}, svg);
     const flt = el('filter', { id: uid + 'r', x: '-5%', y: '-5%', width: '110%', height: '110%' }, defs);
     el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.85', numOctaves: '2', seed: String(rand() * 999 | 0) }, flt);
-    el('feDisplacementMap', { in: 'SourceGraphic', scale: '1.7' }, flt);
+    el('feDisplacementMap', { in: 'SourceGraphic', scale: '1' }, flt); // a lighter woodcut edge, so curves read clean
     const clip = el('clipPath', { id: uid + 'c' }, defs); el('rect', { x: 9, y: 9, width: S - 18, height: S - 18 }, clip);
     const g = el('g', { filter: `url(#${uid}r)` }, svg);
 
@@ -111,76 +111,88 @@
       }
     }
 
-    // vines: wander, turn away from the letter and the frame, curl at the end
-    const vines = el('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, orn);
+    // Scrolls, not vines (Lovish, 2026-12-04: "too squiggley than ornamental"). As on a woodcut initial: the left half is
+    // grown from the seed and mirrored to the right; each scroll is a clean spiral that curls inward, with leaves at even steps.
+    const HALF = S / 2 - 1.5, mir = (x) => S - x;
+    const both = (x, y) => free(x, y) && free(mir(x), y);
+    const scrolls = el('g', { fill: 'none', 'stroke-linecap': 'round' }, orn);
     const leaves = el('g', {}, orn);
-    const nV = st.stipple ? 4 : letter ? 9 : 13;
-    for (let v = 0; v < nV; v++) {
-      let x, y, tries = 0;
-      do { x = M + rand() * (S - 2 * M); y = M + rand() * (S - 2 * M); } while (!free(x, y) && ++tries < 60);
-      if (tries >= 60) continue;
-      let a = rand() * Math.PI * 2, k = (rand() - .5) * .3;
-      const n = 34 + rand() * 46 | 0, step = 2.3, pts = [[x, y]], dir = rand() < .5 ? -1 : 1;
-      for (let i = 0; i < n; i++) {
-        k += (rand() - .5) * .07; k = Math.max(-.2, Math.min(.2, k));
-        const curl = i > n - 16 ? (i - (n - 16)) * .028 * dir : 0;
-        let na = a + k + curl, nx = x + Math.cos(na) * step, ny = y + Math.sin(na) * step;
-        if (!free(nx, ny)) {
-          let ok = false;
-          for (const d of [.55, -.55, 1.1, -1.1, 1.7, -1.7]) {
-            const ta = a + d * dir, tx = x + Math.cos(ta) * step, ty = y + Math.sin(ta) * step;
-            if (free(tx, ty)) { na = ta; nx = tx; ny = ty; ok = true; break; }
-          }
-          if (!ok) break;
-          k = -k * .5;
+    const spiral = (cx, cy, R, a0, dir) => {
+      const pts = [], turns = 1.35, n = 56;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, th = a0 + dir * t * turns * Math.PI * 2, r = R * Math.pow(1 - .86 * t, 1.15);
+        pts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
+      }
+      return pts;
+    };
+    const leafPath = (bx, by, ang, L) => {
+      const ux = Math.cos(ang), uy = Math.sin(ang), w = L * .46, mx = bx + ux * L * .5, my = by + uy * L * .5, px = -uy * w, py = ux * w;
+      return `M${f(bx)} ${f(by)}Q${f(mx + px)} ${f(my + py)} ${f(bx + ux * L)} ${f(by + uy * L)}Q${f(mx - px)} ${f(my - py)} ${f(bx)} ${f(by)}Z`;
+    };
+    const twin = (make, x, y, t) => { // one ornament and its mirror image, grown together
+      for (const side of [1, -1]) {
+        const node = make(side);
+        anim.push({ node, t, ox: side === 1 ? x : mir(x), oy: y });
+      }
+    };
+    let placed = 0;
+    for (const R of [30, 25, 21, 17, 14, 11, 9, 7, 5.5]) {
+      for (let k = 0; k < 140 && placed < (st.stipple ? 5 : 14); k++) {
+        const cx = M + R * .5 + rand() * (HALF - M - R), cy = M + R * .5 + rand() * (S - 2 * M - R);
+        const a0 = rand() * Math.PI * 2, dir = rand() < .5 ? -1 : 1, pts = spiral(cx, cy, R, a0, dir);
+        if (!pts.every(([x, y]) => x < HALF && both(x, y) && sp.ok(x, y, .8, 2.4))) continue;
+        // leaves on the outer turn, on its outside, every eighth step
+        const lv = [];
+        for (let i = 3; i < pts.length * .4; i += 9) {
+          const [bx, by] = pts[i];
+          const ang = Math.atan2(by - cy, bx - cx) + dir * .5; // outward, swept a little along the curl
+          const L = Math.min(15, Math.max(6.5, R * .58)), tx = bx + Math.cos(ang) * L, ty = by + Math.sin(ang) * L;
+          const mx = bx + Math.cos(ang) * L * .5, my = by + Math.sin(ang) * L * .5;
+          if (tx < HALF && both(tx, ty) && both(mx, my) && sp.ok(mx, my, L * .34, .8)) lv.push([bx, by, ang, L, i / pts.length]);
         }
-        a = na; x = nx; y = ny; pts.push([x, y]);
+        placed++;
+        for (const [x, y] of pts) sp.add(x, y, .8);
+        const delay = placed * .06;
+        for (const side of [1, -1]) {
+          const P = side === 1 ? pts : pts.map(([x, y]) => [mir(x), y]);
+          const d = 'M' + P.map((p) => f(p[0]) + ' ' + f(p[1])).join('L');
+          if (st.hatch) el('path', { d, stroke: PAPER, 'stroke-width': 3.4 }, scrolls);
+          anim.push({ node: el('path', { d, stroke: st.hatch ? INK : st.orn, 'stroke-width': st.stipple ? 1.1 : 1.5 }, scrolls), vine: true, t: delay });
+        }
+        const [ex, ey] = pts[pts.length - 1];
+        twin((side) => el('circle', { cx: f(side === 1 ? ex : mir(ex)), cy: f(ey), r: f(Math.max(1, R * .07)), fill: st.orn }, leaves), ex, ey, delay + .9);
+        for (const [bx, by, ang, L, at] of lv) {
+          sp.add(bx + Math.cos(ang) * L * .5, by + Math.sin(ang) * L * .5, L * .34);
+          twin((side) => {
+            const g2 = el('g', {}, leaves), x = side === 1 ? bx : mir(bx), a = side === 1 ? ang : Math.PI - ang;
+            el('path', { d: leafPath(x, by, a, L), fill: st.orn, stroke: st.outline || 'none', 'stroke-width': .7 }, g2);
+            el('path', { d: `M${f(x + Math.cos(a) * L * .15)} ${f(by + Math.sin(a) * L * .15)}L${f(x + Math.cos(a) * L * .78)} ${f(by + Math.sin(a) * L * .78)}`, stroke: st.rib, 'stroke-width': .6, fill: 'none' }, g2);
+            return g2;
+          }, bx, by, delay + at * .9);
+        }
       }
-      if (pts.length < 8) continue;
-      const d = 'M' + pts.map(p => f(p[0]) + ' ' + f(p[1])).join('L');
-      const delay = v * .07;
-      if (st.hatch) el('path', { d, stroke: PAPER, 'stroke-width': 3.4 }, vines);
-      const path = el('path', { d, stroke: st.hatch ? INK : st.orn, 'stroke-width': st.stipple ? 1.1 : 1.6 }, vines);
-      anim.push({ node: path, vine: true, t: delay });
-
-      // leaves along the vine, alternating sides
-      let side = 1;
-      for (let i = 5 + (rand() * 4 | 0); i < pts.length - 4; i += 5 + (rand() * 4 | 0)) {
-        const [bx, by] = pts[i], [nx2, ny2] = pts[i + 1];
-        const t = Math.atan2(ny2 - by, nx2 - bx) + side * (.55 + rand() * .45);
-        const L = (st.stipple ? 9 : 11) + rand() * 7, ux = Math.cos(t), uy = Math.sin(t);
-        const tx = bx + ux * L, ty = by + uy * L, mx = bx + ux * L * .5, my = by + uy * L * .5;
-        side = -side;
-        if (!free(tx, ty) || !free(mx, my) || !sp.ok(mx, my, L * .36, .6)) continue;
-        sp.add(mx, my, L * .36);
-        const w = L * .34, px = -uy * w, py = ux * w;
-        const leaf = el('g', {}, leaves);
-        el('path', { d: `M${f(bx)} ${f(by)}Q${f(mx + px)} ${f(my + py)} ${f(tx)} ${f(ty)}Q${f(mx - px)} ${f(my - py)} ${f(bx)} ${f(by)}Z`, fill: st.orn, stroke: st.outline || 'none', 'stroke-width': .7 }, leaf);
-        el('path', { d: `M${f(bx + ux * L * .15)} ${f(by + uy * L * .15)}L${f(bx + ux * L * .78)} ${f(by + uy * L * .78)}`, stroke: st.rib, 'stroke-width': .6, fill: 'none' }, leaf);
-        anim.push({ node: leaf, t: delay + i / pts.length * .8, ox: bx, oy: by });
-      }
-      for (let i = 0; i < pts.length; i += 3) sp.add(pts[i][0], pts[i][1], .9);
     }
 
-    // stars, rosettes and seeds in the gaps
+    // stars, rosettes and seeds in the gaps: fewer, larger apart, and mirrored like the scrolls
     if (!st.stipple) {
       const small = el('g', {}, orn);
-      for (let i = 0; i < 900; i++) {
-        const x = M + rand() * (S - 2 * M), y = M + rand() * (S - 2 * M);
-        const kind = rand(), r = kind < .2 ? 3.2 + rand() * 1.8 : 1 + rand() * 1.1;
-        if (!free(x, y) || !free(x + r, y) || !free(x - r, y) || !sp.ok(x, y, r, 2.6)) continue;
-        sp.add(x, y, r);
-        let node;
-        if (kind < .2 && st.rosettes) {
-          node = el('g', { fill: PAPER, stroke: INK, 'stroke-width': .6 }, small);
-          for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; el('circle', { cx: f(x + Math.cos(a) * r * .55), cy: f(y + Math.sin(a) * r * .55), r: f(r * .42) }, node); }
-          el('circle', { cx: f(x), cy: f(y), r: f(r * .3), fill: INK }, node);
-        } else if (kind < .2 && st.stars) {
-          node = el('path', { d: star(x, y, r), fill: st.orn }, small);
-        } else {
-          node = el('circle', { cx: f(x), cy: f(y), r: f(r), fill: st.orn, stroke: st.outline || 'none', 'stroke-width': .6 }, small);
-        }
-        anim.push({ node, t: .45 + rand() * .55, ox: x, oy: y });
+      let count = 0;
+      for (let i = 0; i < 900 && count < 22; i++) {
+        const x = M + rand() * (HALF - M), y = M + rand() * (S - 2 * M);
+        const kind = rand(), r = kind < .3 ? 3.2 + rand() * 1.4 : 1.1 + rand() * .7;
+        if (!both(x, y) || !both(x + r, y) || !both(x - r, y) || x + r > HALF || !sp.ok(x, y, r, 4.2)) continue;
+        sp.add(x, y, r); count++;
+        twin((side) => {
+          const cx = side === 1 ? x : mir(x);
+          if (kind < .3 && st.rosettes) {
+            const node = el('g', { fill: PAPER, stroke: INK, 'stroke-width': .6 }, small);
+            for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3; el('circle', { cx: f(cx + Math.cos(a) * r * .55), cy: f(y + Math.sin(a) * r * .55), r: f(r * .42) }, node); }
+            el('circle', { cx: f(cx), cy: f(y), r: f(r * .3), fill: INK }, node);
+            return node;
+          }
+          if (kind < .3 && st.stars) return el('path', { d: star(cx, y, r), fill: st.orn }, small);
+          return el('circle', { cx: f(cx), cy: f(y), r: f(r), fill: st.orn, stroke: st.outline || 'none', 'stroke-width': .6 }, small);
+        }, x, y, .5 + rand() * .5);
       }
     }
 
