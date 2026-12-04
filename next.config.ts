@@ -10,9 +10,7 @@ const config: NextConfig = {
   env: { FILE_CHANGED: changed },
   outputFileTracingRoot: import.meta.dirname,
   // Route handlers read content/*.md at runtime; ship those files with every function.
-  outputFileTracingIncludes: { "/*": ["./content/**"] },
-  // The home page is Lovish's design as a static file (public/index.html), served byte for byte.
-  rewrites: async () => [{ source: "/", destination: "/index.html" }],
+  outputFileTracingIncludes: { "/*": ["./content/**", "./site/**"] },
 };
 
 export default config;

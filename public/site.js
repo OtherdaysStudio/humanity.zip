@@ -153,7 +153,7 @@ addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout
 // Copying a passage brings its source along. A word copies as it is.
 document.addEventListener('copy', e => {
   const text = getSelection().toString();
-  if (text.length < 60) return;
+  if (text.length < 60 || getSelection().anchorNode?.parentElement?.closest('code')) return; // a command copies bare, or the paste would run the source line too
   e.clipboardData.setData('text/plain', `${text}\n\nFrom humanity.zip, ${location.href.split('#')[0]}`);
   e.preventDefault();
 });
