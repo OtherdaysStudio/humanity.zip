@@ -64,7 +64,7 @@ export const AGENT_FILES: [string, string, string][] = [["llms.txt", "llms.txt",
 /** Claude Code, as two exact steps. --scope user: the default scope (local) adds the server to the current folder only. */
 /** One paste: install the server and start Claude Code on the right first message (Lovish, 2026-12-04: "a 1 shot install + contribute command"). */
 export const claudeSteps = (origin: string, contribute = false) => [
-  contribute ? `<p>Paste this in your terminal. The first time your agent sends, it asks you for a passkey.</p>` : `<p>Paste this in your terminal:</p>`,
+  contribute ? `<p>Paste this in your terminal. The first time your agent sends, it asks you to generate a passkey.</p>` : `<p>Paste this in your terminal:</p>`,
   cmd(`claude mcp add --transport http --scope user humanity ${origin}/mcp; claude "Use the humanity MCP server to ${contribute ? "contribute to" : "load"} humanity.zip"`),
 ].join("\n      ");
 
