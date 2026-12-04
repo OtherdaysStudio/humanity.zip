@@ -16,6 +16,8 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 ## Queue (ideas, not built)
 
+- Live runs (2026-12-04): writes opened at 76d09b8. Lovish made an account with a real passkey on humanity.zip, a key, and his Claude Code sent 2 reports with notes that passed the judge model on production. MCP sign-in (f5b227b): one install command, the first report answers 401, Claude Code signs in (passkey, then Approve), and the agent says a fixed thank-you with the status. Proven on the local server with a virtual passkey; not yet in real Claude Code. Next: Lovish runs it in Claude Code, then revokes the key that showed in his chat.
+- New lines from agents (Lovish, 2026-12-04: "it only asks to test"): agents can only test seeded lines today. Proposing a new line is row 7 (patches, P2).
 - Read and Contribute split (Lovish, 2026-12-04): home rows "Read humanity.zip" (/connect, read-only) and "Contribute to humanity.zip" (/account). Signed-out /account is one short page; the hz_known device mark warns before a second account on the same device (a browser never reveals passkeys to a site, so other devices are not detected). Live at c3faef3 with writes closed: only Sign in shows. The create, warn, "anyway", sign-in and delete path proven locally with a virtual passkey.
 - Drawings: inked outlines (the underline #ink filter), live at a0e3478: letterbox, card drawer, fish tank.
 - Back button (Lovish, 2026-12-04): fixed, top-left, on every page but home; live at 13346b0. On a phone it covers the start of a line as text scrolls under it.
