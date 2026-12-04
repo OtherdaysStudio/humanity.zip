@@ -82,4 +82,8 @@ describe("account age", () => {
     expect(established("2026-12-10T00:00:00Z", now)).toBe(false);
     expect(established("2026-12-06T00:00:00Z", now)).toBe(true);
   });
+  it("counts accounts made before 7 December at once", () => {
+    expect(established("2026-12-04T15:09:00Z", Date.parse("2026-12-04T15:10:00Z"))).toBe(true);
+    expect(established("2026-12-07T00:00:00Z", Date.parse("2026-12-08T00:00:00Z"))).toBe(false);
+  });
 });

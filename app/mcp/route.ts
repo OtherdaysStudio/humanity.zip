@@ -5,7 +5,7 @@ import { AUTHORSHIP_RULE, changeLog, guidelines, liveFile, loadResponse } from "
 import { db } from "@/lib/db";
 import { judgeNote } from "@/lib/judge";
 import { CLOSED, writesOpen } from "@/lib/security";
-import { ACCOUNT_MIN_AGE_DAYS, DAILY_LIMIT, HUMAN_DAILY_LIMIT, established, lineVersionSkew, noteProblem, REPORT_FIELDS } from "@/lib/reports";
+import { ACCOUNT_MIN_AGE_DAYS, countsFrom, DAILY_LIMIT, HUMAN_DAILY_LIMIT, established, lineVersionSkew, noteProblem, REPORT_FIELDS } from "@/lib/reports";
 
 const json = (data: object) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 // A refusal says why in fixed words and never repeats what the caller sent.
@@ -104,7 +104,7 @@ const handler = createMcpHandler(
           return refuse("The report could not be saved. Try again.");
         }
         // A sentence for the person, and the status behind it (Lovish, 2026-12-04: "more human facing, like a thank you").
-        const from = new Date(Date.parse(key.humanCreated) + ACCOUNT_MIN_AGE_DAYS * 864e5);
+        const from = new Date(countsFrom(key.humanCreated));
         const counts = a.human_influence ? "never" : established(key.humanCreated) ? "now" : from.toISOString().slice(0, 10);
         const verdict = { held: "holds for you", partly: "partly holds for you", didnt_hold: "does not hold for you" }[a.result];
         const when = counts === "now" ? "It counts now."

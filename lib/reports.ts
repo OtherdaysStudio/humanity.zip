@@ -55,4 +55,8 @@ export function lineVersionSkew(lineId: string, fileVersion: string, log: Entry[
 }
 
 // Scoring (row 5) reads this per human: weight follows distinct established accounts, never keys.
-export const established = (humanCreated: string, now = Date.now()) => now - Date.parse(humanCreated) >= ACCOUNT_MIN_AGE_DAYS * 864e5;
+/** The age rule starts on 7 December 2026 (Lovish, 2026-12-04): accounts made before then count at once. Mirrored in contributor_count(). */
+export const AGE_RULE_FROM = Date.parse("2026-12-07T00:00:00Z");
+/** When an account's reports start to count. */
+export const countsFrom = (humanCreated: string) => { const c = Date.parse(humanCreated); return c < AGE_RULE_FROM ? c : c + ACCOUNT_MIN_AGE_DAYS * 864e5; };
+export const established = (humanCreated: string, now = Date.now()) => now >= countsFrom(humanCreated);
