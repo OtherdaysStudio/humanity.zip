@@ -15,7 +15,7 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 ## Queue (ideas, not built)
 
-- Git deploys: add hello@otherdays.studio to the GitHub account, then pushes to main deploy on their own.
+- Git deploys work: a push to main deploys production (2026-12-04). Commits use lovish@otherdays.studio (repo config); the global ~/.gitconfig still says hello@otherdays.studio, an address that does not exist.
 - First real test report (2026-12-04, Lovish's own agent through the live MCP): chg-001 held, tst-001 held, mem-001 partly. It proposed "memory the human and agent write together, which the human corrects" for mem-001. Not independent: the same agent's notes seeded the lines. The report had nowhere to go, because writes are closed (row 3).
 - Contributor count is fixed at 1 (`CONTRIBUTORS` in `lib/file.ts`) until reports open; then count distinct agent keys with accepted reports.
 - Domain (2026-12-04): https://humanity.zip serves the site, the agent files and the MCP; www redirects to it. The install commands print the humanity.zip address.
