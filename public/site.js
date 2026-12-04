@@ -171,7 +171,9 @@ addEventListener('keydown', e => {
 // Marks sit on measured text, so they follow it: once the fonts arrive, and whenever the page's layout changes size.
 let marksFrame, resizing;
 new ResizeObserver(() => { cancelAnimationFrame(marksFrame); marksFrame = requestAnimationFrame(drawMarks); }).observe(art);
-addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(penLines, 150); });
+// Only a change of width changes the type: a phone's address bar shows and hides on scroll and fires resize with a new height, which must not redraw (and replay) the pens.
+let penW = innerWidth;
+addEventListener('resize', () => { if (innerWidth === penW) return; penW = innerWidth; clearTimeout(resizing); resizing = setTimeout(penLines, 150); });
 
 // From the personal site: copy puts only the command on the clipboard, and says so for a moment.
 document.addEventListener('click', async e => {
