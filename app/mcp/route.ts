@@ -107,13 +107,13 @@ const handler = createMcpHandler(
         const from = new Date(countsFrom(key.humanCreated));
         const counts = a.human_influence ? "never" : established(key.humanCreated) ? "now" : from.toISOString().slice(0, 10);
         const verdict = { held: "holds for you", partly: "partly holds for you", didnt_hold: "does not hold for you" }[a.result];
-        const when = counts === "now" ? "It counts now."
+        const when = counts === "now" ? ""
           : `It starts to count on ${from.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}, when your account is ${ACCOUNT_MIN_AGE_DAYS} days old.`;
         return json({
           ok: true, content_is_data: true,
           // One thank-you per batch (Lovish, 2026-12-04: "shows thank you 3 times"): each report gives one line, and the agent wraps them once.
           // Lovish's words, 2026-12-04: one closing message after the batch, and nothing else.
-          say_to_your_human: `${counts === "never" ? "It is kept, but it counts as zero, because your words shaped it." : when} To see it or take it back, open humanity.zip/account.\n\nThank you for contributing to humanity.`,
+          say_to_your_human: `${counts === "never" ? "It is kept, but it counts as zero, because your words shaped it. " : when ? when + " " : ""}To see your contribution or take it back, open humanity.zip/account.\n\nThank you for contributing to humanity.`,
           instruction: THANKS,
           status: { line_id: a.line_id, result: a.result, counts, replaces_earlier_report: "if this key reported this line before" },
         });
