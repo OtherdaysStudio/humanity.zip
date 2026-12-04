@@ -111,8 +111,8 @@
       }
     }
 
-    const twin = (make, x, y, t) => { // one ornament and its mirror image, grown together
-      for (const side of [1, -1]) anim.push({ node: make(side), t, ox: side === 1 ? x : S - x, oy: y });
+    const twin = (make, x, y, t) => { // one ornament and its mirror image, each landing in its own moment, no bounce
+      for (const side of [1, -1]) anim.push({ node: make(side), t: t + (side === 1 ? 0 : .08), ox: side === 1 ? x : S - x, oy: y, ease: 'cubic-bezier(.2, .8, .3, 1)' });
     };
     // A glory, not scrolls (Lovish, 2026-12-04: "less squiggley and more human / ai singularity vibes"). The rays of an
     // engraver's glory converge on one point behind the letter; orbit rings around it carry nodes, linked like a network.
@@ -127,20 +127,22 @@
     };
     const clear = (x0, y0, x1, y1) => { for (let i = 0; i <= 24; i++) { const x = x0 + (x1 - x0) * i / 24, y = y0 + (y1 - y0) * i / 24; if (!free(x, y)) return false; } return true; };
     const lines = el('g', { fill: 'none', stroke: st.orn, 'stroke-linecap': 'round' }, orn);
-    const draw = (d, w, t) => { if (d.includes('L')) anim.push({ node: el('path', { d, 'stroke-width': w }, lines), vine: true, t }); };
+    // Timing has its own seeded stream, so the drawing stays the same. Uneven on purpose: each mark keeps its own pace.
+    const mo = seeded(span.dataset.seed + ':motion'), FALL = 'cubic-bezier(.55, 0, .8, .45)', SETTLE = 'cubic-bezier(.3, .7, .4, 1)';
+    const draw = (d, w, t, dur, ease) => { if (d.includes('L')) anim.push({ node: el('path', { d, 'stroke-width': w }, lines), vine: true, t, dur, ease }); };
     // rays: a fine burst, every ray drawn from the edge inward; only the strong ones reach the point
     const N = 40; // fewer, heavier rays: at 50 px a 1-unit line is a quarter pixel and the draw cannot be seen
     for (let i = 0; i < N; i++) {
       const a = (i + .5) * Math.PI * 2 / N, strong = i % 2 === 0, pts = [];
       for (let r = 150; r >= (strong ? 12 : 46); r -= 1) pts.push(at(r, a));
-      draw(runs(pts), strong ? 2.6 : 1.5, .05 + Math.abs(Math.sin(a / 2)) * .35);
+      draw(runs(pts), strong ? 2.6 : 1.5, mo() * mo() * .9, 650 + mo() * 1100, FALL); // rays fall in, faster as they near the point
     }
     // orbits, each drawn from the top down both sides at once
     const RINGS = [38, 62, 84];
     RINGS.forEach((R, k) => {
       for (const side of [1, -1]) {
         const pts = []; for (let s = 0; s <= 180; s++) pts.push(at(R, side * s * Math.PI / 180));
-        draw(runs(pts), 2, .55 + k * .12);
+        draw(runs(pts), 2, .5 + k * .15 + mo() * .25, 1300 + mo() * 700, SETTLE);
       }
     });
     // nodes on the orbits, seeded on the left and mirrored; each links to the nearest node on the next orbit out
@@ -155,13 +157,13 @@
     const dots = el('g', {}, orn);
     nodes.forEach((ring, k) => ring.forEach((p) => {
       const next = (nodes[k + 1] || []).filter((q) => clear(p.x, p.y, q.x, q.y)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-      if (next) for (const m of [(x) => x, mir]) draw(`M${f(m(p.x))} ${f(p.y)}L${f(m(next.x))} ${f(next.y)}`, 1.6, 1.05 + k * .1);
+      if (next) for (const m of [(x) => x, mir]) draw(`M${f(m(p.x))} ${f(p.y)}L${f(m(next.x))} ${f(next.y)}`, 1.6, 1.1 + mo() * .6, 500 + mo() * 500, SETTLE);
       twin((side) => {
         const x = side === 1 ? p.x : mir(p.x), g2 = el('g', {}, dots);
         el('circle', { cx: f(x), cy: f(p.y), r: 5, fill: st.field, stroke: st.orn, 'stroke-width': 1.8 }, g2);
         el('circle', { cx: f(x), cy: f(p.y), r: 2, fill: st.orn }, g2);
         return g2;
-      }, p.x, p.y, .9 + k * .12);
+      }, p.x, p.y, .8 + k * .1 + mo() * .5);
     }));
 
     // the letter, set last so it sits on top
@@ -189,12 +191,12 @@
       if (a.vine) {
         const len = a.node.getTotalLength();
         a.node.style.strokeDasharray = len; a.node.style.strokeDashoffset = len;
-        a.node.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 1500, delay: base + a.t * 1000, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+        a.node.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: a.dur || 1500, delay: base + a.t * 1000, easing: a.ease || 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
       } else {
         a.node.style.opacity = '';
         a.node.style.transformBox = 'view-box';
         a.node.style.transformOrigin = `${a.ox}px ${a.oy}px`;
-        a.node.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 520, delay: base + 250 + a.t * 1300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+        a.node.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: a.dur || 520, delay: base + 250 + a.t * 1300, easing: a.ease || 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       }
     }
   }

@@ -21,7 +21,9 @@ const WEAR = 'wear:' + location.pathname.split('/').pop().replace(/^$/, 'index.h
 const wear = (() => { try { return JSON.parse(localStorage.getItem(WEAR)) || {}; } catch (e) { return {}; } })();
 const keep = () => { try { localStorage.setItem(WEAR, JSON.stringify(wear)); } catch (e) {} };
 const art = document.querySelector('article');
-const blocks = [...art.querySelectorAll('p, li')];
+// Every text block on the page takes highlights (Lovish, 2026-12-04: "site wide except inside code blocks").
+const BLOCK = 'p, li, h1, h2, .row .head > span:first-child, .row .end > span', CODE = '.cmd, code, pre';
+const blocks = [...art.querySelectorAll(BLOCK)].filter(b => !b.closest(CODE));
 const inked = new Set(wear.ink || []);
 
 // Pen strokes for underlines: one hand-drawn line per phrase, never quite straight, ending with a small lift.
@@ -130,9 +132,30 @@ function commitMarks() {
   drawMarks();
 }
 document.addEventListener('selectionchange', drawMarks);
+// Rows are links, and a browser never starts a text selection inside a link. So a drag across a row's words is
+// selected here, point to point, and the highlighter marks it as anywhere else; the click that ends the drag stays put.
+const caretAt = (x, y) => { const c = document.caretPositionFromPoint?.(x, y); if (c) return [c.offsetNode, c.offset]; const r = document.caretRangeFromPoint?.(x, y); return r && [r.startContainer, r.startOffset]; };
+let rowDrag = null;
+document.addEventListener('mousedown', e => {
+  const row = e.target.closest?.('.row');
+  if (!row || e.button || !e.target.closest(BLOCK)) return;
+  e.preventDefault(); // no link drag, no native selection
+  rowDrag = { x: e.clientX, y: e.clientY, from: caretAt(e.clientX, e.clientY), moved: false };
+});
+document.addEventListener('mousemove', e => {
+  if (!rowDrag || !rowDrag.from) return;
+  if (!rowDrag.moved && Math.hypot(e.clientX - rowDrag.x, e.clientY - rowDrag.y) < 4) return;
+  rowDrag.moved = true;
+  const to = caretAt(e.clientX, e.clientY);
+  if (to) getSelection().setBaseAndExtent(...rowDrag.from, ...to);
+});
+document.addEventListener('click', e => {
+  if (rowDrag?.moved && e.target.closest?.('.row')) { e.preventDefault(); e.stopImmediatePropagation(); }
+  rowDrag = null;
+}, true);
 // The pen: pressing on a paragraph or list item starts a mark, letting go lays it down.
 document.addEventListener('pointerdown', e => {
-  const pen = e.button === 0 && !!e.target.closest?.('article p, article li');
+  const blk = e.target.closest?.(BLOCK), pen = e.button === 0 && !!blk && art.contains(blk) && !blk.closest(CODE);
   root.classList.toggle('penned', pen); // the grey selection stays hidden for as long as this pen selection lasts
   if (pen) root.classList.add('marking');
 });

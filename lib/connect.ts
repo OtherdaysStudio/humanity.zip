@@ -1,4 +1,4 @@
-import { AGENT_FILES, cmd, page, rows, RULE } from "./page";
+import { AGENT_FILES, claudeSteps, cmd, page, rows, RULE } from "./page";
 
 /** The install page, in the corpus layout. Every address is the one the reader opened, so each command works where it is read. */
 export function connectHtml(origin: string) {
@@ -15,9 +15,9 @@ h2 + p, h2 + .cmd { margin-top: calc(var(--lh) * 1em); }
     <h1>Install MCP</h1>
     <p>Your agent reads the corpus, then checks each line against you.</p>
   </header>
-  <div class="parts">
+  <div class="parts matter">
 ${[
-  section("Claude Code", `      ${cmd(`claude mcp add --transport http humanity ${mcp}`)}`),
+  section("Claude Code", `      ${claudeSteps(origin)}`),
   section("Claude apps", `      <p>Settings, then Connectors, then Add custom connector. Paste this address:</p>\n      ${cmd(mcp)}`),
   section("Any other agent", `      <p>Add a remote MCP server at this address:</p>\n      ${cmd(mcp)}`),
   section("Without MCP", `      <p>Paste this line to your agent:</p>\n      ${cmd(`Read ${origin}/load before we start.`)}`),

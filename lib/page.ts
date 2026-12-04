@@ -43,11 +43,19 @@ export const RULE = `<svg class="rule" viewBox="0 0 200 10" aria-hidden="true"><
 
 /** A page index, as the personal site's contents rows: a title, dot leaders, and what it is. */
 export const rows = (items: [href: string, title: string, end: string][]) => `      <div class="rows">
-${items.map(([href, title, end]) => `        <a class="row" href="${href}"><span class="head"><span>${esc(title)}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">${esc(end)}</span></span></span></a>`).join("\n")}
+${items.map(([href, title, end]) => `        <a class="row" href="${href}" draggable="false"><span class="head"><span>${esc(title)}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">${esc(end)}</span></span></span></a>`).join("\n")}
       </div>`;
 
 /** The files an agent reads. */
 export const AGENT_FILES: [string, string, string][] = [["llms.txt", "llms.txt", "Index"], ["file.md", "file.md", "Plain text"], ["load", "load", "JSON"], ["guidelines", "guidelines", "The rules"]];
 
+/** Claude Code, as two exact steps. --scope user: the default scope (local) adds the server to the current folder only. */
+export const claudeSteps = (origin: string) => [
+  `<p>Run this in your terminal:</p>`,
+  cmd(`claude mcp add --transport http --scope user humanity ${origin}/mcp`),
+  `<p>Then say this to Claude Code:</p>`,
+  cmd("Load humanity.zip"),
+].join("\n      ");
+
 /** Lovish's command well: the command, and copy inside it on the right. */
-export const cmd = (text: string) => `<div class="cmd"><code>${esc(text)}</code><button type="button">copy</button></div>`;
+export const cmd = (text: string) => `<div class="cmd"><code>${esc(text).split(" ").map((w) => (w.startsWith("-") ? `<span class="flag">${w}</span>` : w)).join(" ")}</code><button type="button">copy</button></div>`; // a flag never breaks after its dashes

@@ -39,7 +39,8 @@ em { font-style: italic; } /* slop-lint-disable-line web-bar: Lovish 2026-12-04,
 
 /* Highlighter: in paragraphs the selection itself is clear, because the yellow mark is drawn live under the drag.
    Marks sit behind the text, roughened and streaked by the #marker filter, and stay (the script keeps them). */
-html.penned article :is(p, li)::selection, html.penned article :is(p, li) *::selection { background: transparent; }
+html.penned article :not(.cmd, .cmd *)::selection { background: transparent; }
+.row { -webkit-user-drag: none; } /* a drag across a row selects its words; it never drags the link */
 .marks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
 .marks g { fill: var(--hl); filter: url(#marker); }
 .marks .ink { mix-blend-mode: darken; } /* a stroke never lifts ink already down: only a coat changes it, and only darker */
@@ -88,6 +89,7 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .cmd button { flex: none; font: inherit; color: var(--ink); background: none; border: 0; padding: 0; min-height: 44px; margin: -.5em 0; cursor: pointer; }
 .cmd button:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 * + .cmd, .cmd + * { margin-top: calc(var(--lh) * .5em); }
+.cmd + p { margin-top: calc(var(--lh) * 1em); } /* the next step starts a new beat */
 
 /* From the personal site's home: a divider, then a section heading (.scene). Lovish, 2026-12-04: "use dividers or indents
    like this", then "a page index style thing works best here". */
@@ -98,6 +100,9 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .scene + *, h1 + p { margin-top: calc(var(--lh) * 1em); }
 .matter { font-size: .8em; } /* everything after the essay, at 0.8 of the text size (Lovish, 2026-12-04) */
 .matter .count { color: var(--ink2); }
+.matter p + p { margin-top: calc(var(--lh) * 1em); }
+.cmd .flag { white-space: nowrap; }
+.rows + .scene { margin-top: calc(var(--lh) * 2em); } /* a second list under the same divider */
 
 /* Letterpress: a pressed link sinks half a pixel and its ink spreads, then lifts on release. */
 article a { position: relative; top: 0; transition: top .16s ease-out, text-shadow .16s ease-out; }
@@ -115,6 +120,7 @@ article a:active { top: .5px; text-shadow: .3px 0 currentColor; transition-durat
 :root[data-turn="back"]::view-transition-new(root) { clip-path: inset(0 calc(100vw - var(--x)) 0 0); }
 ::view-transition-group(turn), ::view-transition-new(turn), ::view-transition-old(turn) { animation: none; }
 ::view-transition-group(turn) { z-index: 2; }
+.blank { position: fixed; inset: 0; z-index: 4; background: var(--page); } /* the next page, while it is a file the browser has not opened yet */
 .turn { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; view-transition-name: turn; }
 .turn .leaf { position: absolute; top: 0; bottom: 0; left: calc(2 * var(--x) - 100vw); width: calc(100vw - var(--x));
   background: linear-gradient(to right, var(--line), var(--page) 40%, var(--page) 90%, var(--line));
