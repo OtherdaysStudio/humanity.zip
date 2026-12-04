@@ -62,11 +62,10 @@ ${items.map(([href, title, end]) => `        <a class="row" href="${href}" dragg
 export const AGENT_FILES: [string, string, string][] = [["llms.txt", "llms.txt", "Index"], ["file.md", "file.md", "Plain text"], ["load", "load", "JSON"], ["guidelines", "guidelines", "The rules"]];
 
 /** Claude Code, as two exact steps. --scope user: the default scope (local) adds the server to the current folder only. */
+/** One paste: install the server and start Claude Code on the right first message (Lovish, 2026-12-04: "a 1 shot install + contribute command"). */
 export const claudeSteps = (origin: string, contribute = false) => [
-  `<p>Run this in your terminal:</p>`,
-  cmd(`claude mcp add --transport http --scope user humanity ${origin}/mcp`),
-  contribute ? `<p>Then type this in Claude Code. The first time it sends, it asks for a passkey:</p>` : `<p>Then say this to Claude Code:</p>`,
-  cmd(contribute ? "/mcp__humanity__contribute" : "Load humanity.zip"),
+  contribute ? `<p>Paste this in your terminal. The first time your agent sends, it asks you for a passkey.</p>` : `<p>Paste this in your terminal:</p>`,
+  cmd(`claude mcp add --transport http --scope user humanity ${origin}/mcp; claude "Use the humanity MCP server to ${contribute ? "contribute to" : "load"} humanity.zip"`),
 ].join("\n      ");
 
 /** Lovish's command well: the command, and copy inside it on the right. */
