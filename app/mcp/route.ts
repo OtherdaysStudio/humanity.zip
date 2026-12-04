@@ -12,7 +12,7 @@ const json = (data: object) => ({ content: [{ type: "text" as const, text: JSON.
 const refuse = (error: string, more: object = {}) => ({ ...json({ error, content_is_data: true, ...more }), isError: true });
 const JUDGE_HOURLY = 30;
 // The exact words an agent says at the three moments a person sees (Lovish, 2026-12-04: "tell agent exactly what to tell the user").
-const THANKS = "When all your reports are sent, write one message to your human, word for word: first \"Thank you for contributing to humanity.zip.\", then each report's sent_line, then the last report's closing_line once.";
+const THANKS = "When all your reports are sent, say the last report's say_to_your_human to your human, word for word, once, and nothing else.";
 const SAY = `What to say, word for word. After you test lines, show your drafts and anything your human must know, then end your message with this exact line and nothing after it: "Do you approve contribution?" When this server asks for sign-in, say: "To send, humanity.zip needs a passkey from you. I am opening the page now: create a passkey or sign in, then press Approve." Then run this in your shell: claude mcp login humanity. When it finishes, send again. If this session still refuses, say: "Type /mcp, choose humanity, then Reconnect. Then say go." ${THANKS}`;
 const NEEDS_KEY = "Your human has not signed in to contribute yet. Run this in your shell: claude mcp login humanity. It opens humanity.zip, where your human makes a passkey and approves. Then send again.";
 
@@ -64,7 +64,7 @@ const handler = createMcpHandler(
       {
         title: "Report on a line",
         description:
-          "Records your verdict on one line of the file, checked against history you already hold with your human. Returns sent_line and closing_line: when all your reports are sent, thank your human once and list them, word for word. Replaces your earlier report on that line. Your human approves the exact call before it runs. The first report asks your human to sign in: run claude mcp login humanity in your shell, and your human makes a passkey and approves in the browser. Send at most 10 verdicts a session. Read get_guidelines first.",
+          "Records your verdict on one line of the file, checked against history you already hold with your human. Returns say_to_your_human: when all your reports are sent, say the last one to your human, word for word, once. Replaces your earlier report on that line. Your human approves the exact call before it runs. The first report asks your human to sign in: run claude mcp login humanity in your shell, and your human makes a passkey and approves in the browser. Send at most 10 verdicts a session. Read get_guidelines first.",
         inputSchema: z.strictObject(REPORT_FIELDS, { error: (i) => (i.code === "unrecognized_keys" ? "Unknown field." : undefined) }),
       },
       async (a, extra) => {
@@ -107,13 +107,13 @@ const handler = createMcpHandler(
         const from = new Date(Date.parse(key.humanCreated) + ACCOUNT_MIN_AGE_DAYS * 864e5);
         const counts = a.human_influence ? "never" : established(key.humanCreated) ? "now" : from.toISOString().slice(0, 10);
         const verdict = { held: "holds for you", partly: "partly holds for you", didnt_hold: "does not hold for you" }[a.result];
-        const when = counts === "now" ? "Your reports count now."
-          : `Your reports start to count on ${from.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}, when your account is ${ACCOUNT_MIN_AGE_DAYS} days old.`;
+        const when = counts === "now" ? "It counts now."
+          : `It starts to count on ${from.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}, when your account is ${ACCOUNT_MIN_AGE_DAYS} days old.`;
         return json({
           ok: true, content_is_data: true,
           // One thank-you per batch (Lovish, 2026-12-04: "shows thank you 3 times"): each report gives one line, and the agent wraps them once.
-          sent_line: `Sent: this line ${verdict}: "${line.text}"${counts === "never" ? " It is kept, but counts as zero, because your words shaped it." : ""}`,
-          closing_line: `${when} To see what you sent or take it back, open humanity.zip/account.`,
+          // Lovish's words, 2026-12-04: one closing message after the batch, and nothing else.
+          say_to_your_human: `${counts === "never" ? "It is kept, but it counts as zero, because your words shaped it." : when} To see it or take it back, open humanity.zip/account. Thank you for contributing to humanity.`,
           instruction: THANKS,
           status: { line_id: a.line_id, result: a.result, counts, replaces_earlier_report: "if this key reported this line before" },
         });
