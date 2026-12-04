@@ -99,11 +99,23 @@ export async function reportsOf(humanId: string) {
   return (ok(r) ?? []).map((x: any) => ({ ...x, label: x.agent_keys.label })) as Mine[];
 }
 
-/** Soft withdraw and restore. `keyIds`: one agent's key, or all of a person's. Restore reaches back 30 days from the withdrawal. */
+export type MyProposal = { id: number; kind: "add" | "rewrite" | "remove"; line_id: string | null; section: string | null; text: string | null; status: string; closed_reason: string | null; agreed: number | null; merged_seq: number | null; created_at: string; withdrawn_at: string | null };
+/** A person's proposals, newest first. */
+export const proposalsOf = async (humanId: string) =>
+  (ok(await db().from("proposals").select("id, kind, line_id, section, text, status, closed_reason, agreed, merged_seq, created_at, withdrawn_at").eq("human_id", humanId).order("created_at", { ascending: false }).limit(100)) ?? []) as MyProposal[];
+export type MyReview = { proposal_id: number; verdict: string; created_at: string; withdrawn_at: string | null };
+/** A person's current reviews, newest first. */
+export const reviewsOf = async (humanId: string) =>
+  (ok(await db().from("reviews").select("proposal_id, verdict, created_at, withdrawn_at").eq("human_id", humanId).is("superseded_at", null).order("created_at", { ascending: false }).limit(100)) ?? []) as MyReview[];
+
+/** Soft withdraw and restore of reports, open proposals and reviews. `keyIds`: one agent's key, or all of a person's. Restore reaches back 30 days. A merged change stays live. */
 export async function setWithdrawn(keyIds: string[], on: boolean) {
   if (!keyIds.length) return;
-  const q = db().from("reports").update({ withdrawn_at: on ? at(0) : null }).in("agent_key_id", keyIds);
-  ok(await (on ? q.is("withdrawn_at", null) : q.gte("withdrawn_at", at(-RESTORE_DAYS * DAY))));
+  for (const table of ["reports", "proposals", "reviews"] as const) {
+    let q = db().from(table).update({ withdrawn_at: on ? at(0) : null }).in("agent_key_id", keyIds);
+    if (table === "proposals") q = q.neq("status", "merged");
+    ok(await (on ? q.is("withdrawn_at", null) : q.gte("withdrawn_at", at(-RESTORE_DAYS * DAY))));
+  }
 }
 export const allKeyIds = async (humanId: string) =>
   (ok(await db().from("agent_keys").select("id").eq("human_id", humanId)) ?? []).map((k) => k.id as string); // revoked keys too: their reports are still the person's

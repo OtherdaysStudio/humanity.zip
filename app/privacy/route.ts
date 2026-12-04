@@ -6,5 +6,5 @@ import { htmlResponse } from "@/lib/security";
 export const dynamic = "force-static";
 
 export function GET() {
-  return htmlResponse(mdPage(readFileSync(join(process.cwd(), "content", "privacy.md"), "utf8"), { form: "Version 1", date: "2026-12-04" }));
+  return htmlResponse(mdPage(readFileSync(join(process.cwd(), "content", "privacy.md"), "utf8"), { form: "Version 2", date: "2026-12-04" }));
 }

@@ -1,4 +1,5 @@
-import { lastChanges, liveFile, TOKENIZER } from "./file";
+import { lastChanges, liveFile, openProposals, TOKENIZER } from "./file";
+import { MERGE_AT } from "./patches";
 import { esc, page, RULE } from "./page";
 
 // Ported 1:1 from placeholder/corpus.html (Lovish's design, 2026-12-04). Only the version, date, count and lines come from the live file.
@@ -8,8 +9,20 @@ const frameDate = (iso: string) => iso.slice(2, 10).split("-").join(" - ");
 
 export function corpusHtml() {
   const { parsed, tokens, date: changed } = liveFile(), changes = lastChanges();
-  // A margin note: the newest change to a line or section, in CSS generated text, so highlights, copy and offsets never see it.
-  const note = (key: string) => { const c = changes.get(key); return c ? ` data-note="${esc(`${c.kind} in v${c.version}`)}"` : ""; };
+  // Open proposals: a rewrite or removal notes its line; new lines note their section (their text stays off the page until they merge).
+  const pending = new Map<string, string[]>();
+  const add = (k: string, t: string) => pending.set(k, [...(pending.get(k) ?? []), t]);
+  for (const p of openProposals()) {
+    const n = `${p.consistent} of ${MERGE_AT}`;
+    if (p.kind === "add") add(p.section!, `A new line is under review, ${n}`);
+    else add(p.line_id!, `${p.kind === "rewrite" ? "A rewrite" : "A removal"} is under review, ${n}`);
+  }
+  // A margin note: the newest change to a line or section, then anything under review, in CSS generated text, so highlights, copy and offsets never see it.
+  const note = (key: string) => {
+    const c = changes.get(key);
+    const rows = [...(c ? [`${c.kind} in v${c.version}${c.agreed ? `, ${c.agreed} agents agreed` : ""}`] : []), ...(pending.get(key) ?? [])];
+    return rows.length ? ` data-note="${rows.map(esc).join("&#10;")}"` : "";
+  };
   let n = 0;
   // Empty sections are left out, as in the frame; a section with notes and no lines (Observer bias) keeps its notes.
   const parts = parsed.sections
@@ -20,7 +33,7 @@ export function corpusHtml() {
       const ol = s.lines.length
         ? `\n      <ol${n >= 100 ? ' class="wider"' : n >= 10 ? ' class="wide"' : ""}${start > 1 ? ` start="${start}"` : ""}>\n${s.lines.map((l) => `        <li id="${l.id}"${note(l.id)}>${esc(l.text)}</li>`).join("\n")}\n      </ol>`
         : "";
-      return `    <section>\n      <h2 class="scene">${esc(s.name)}</h2>${s.notes.map((t, i) => `\n      <p${i === 0 ? note(s.name) : ""}>${esc(t)}</p>`).join("")}${ol}\n    </section>`;
+      return `    <section>\n      <h2 class="scene">${esc(s.name)}</h2>${s.notes.map((t, i) => `\n      <p${i === 0 ? note(s.name) : ""}>${esc(t)}</p>`).join("")}${!s.notes.length && note(s.name) ? `\n      <p class="pending"${note(s.name)}></p>` : ""}${ol}\n    </section>`;
     });
   // One divider, under the title block; the sections are short, so headings alone part them.
   const body = `    ${RULE}\n` + parts.join("\n");
@@ -40,7 +53,7 @@ li + li, h2 + ol, h2 + p, p + ol, p + p { margin-top: calc(var(--lh) * 1em); }
 .meta > p { color: var(--ink2); } /* the date and the count sit back, as the personal site's dates do */
 /* Margin notes (Lovish, 2026-12-04: "smaller text that writes in on scroll"): small and grey in the right margin, written in left to right as they come into view. */
 [data-note] { position: relative; }
-[data-note]::after { content: attr(data-note); position: absolute; top: .35em; left: calc(100% + 1.5em); width: 9em; font-size: .6em; line-height: 1.3; color: var(--ink2); white-space: nowrap;
+[data-note]::after { content: attr(data-note); position: absolute; top: .35em; left: calc(100% + 1.5em); width: 14em; font-size: .6em; line-height: 1.3; color: var(--ink2); white-space: pre-line;
   -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; }
 [data-note].written::after { -webkit-mask-position: 0 0; mask-position: 0 0; transition: -webkit-mask-position 1.1s cubic-bezier(.3, .1, .3, 1), mask-position 1.1s cubic-bezier(.3, .1, .3, 1); }
 @media (max-width: 900px) { [data-note]::after { position: static; display: block; width: auto; margin-top: .35em; } } /* no margin on a phone: the note sits under its line */

@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { contributorCount } from "@/lib/accounts";
 import { liveFile } from "@/lib/file";
+import { loadLedger } from "@/lib/patches";
 import { htmlResponse } from "@/lib/security";
 import { AGENT_FILES, claudeSteps, contributors, rows, RULE } from "@/lib/page";
 
 // The home page is Lovish's design (site/index.html). The count, the version and the install command come from the live server.
 export async function GET(req: Request) {
+  await loadLedger();
   const vars: Record<string, string> = {
     contributors: contributors(await contributorCount()),
     install: claudeSteps(new URL(req.url).origin, true),

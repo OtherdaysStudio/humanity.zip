@@ -1,8 +1,10 @@
 import { loadResponse } from "@/lib/file";
+import { loadLedger } from "@/lib/patches";
 
 export const dynamic = "force-dynamic";
 
-export function GET(req: Request) {
+export async function GET(req: Request) {
+  await loadLedger();
   const r = loadResponse(new URL(req.url).searchParams.get("version") ?? undefined);
   return Response.json(r, {
     status: "error" in r ? 404 : 200,

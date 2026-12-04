@@ -1,10 +1,11 @@
-import { contributeOf, keysOf, reportsOf, RESTORE_DAYS, type Mine } from "./accounts";
-import { liveFile } from "./file";
+import { contributeOf, keysOf, proposalsOf, reportsOf, RESTORE_DAYS, reviewsOf, type Mine, type MyProposal, type MyReview } from "./accounts";
+import { baseVersion, liveFile, openProposals } from "./file";
+import { loadLedger, MERGE_AT } from "./patches";
 import { cmd, esc, page, RULE } from "./page";
 import { writesOpen } from "./security";
 
 type Key = { id: string; label: string; created_at: string };
-export type View = { origin: string; known?: boolean; human?: { keys: Key[]; reports: Mine[]; contribute: boolean; newKey?: string; notice?: string; confirmDelete?: boolean } };
+export type View = { origin: string; known?: boolean; human?: { keys: Key[]; reports: Mine[]; proposals?: MyProposal[]; reviews?: MyReview[]; contribute: boolean; newKey?: string; notice?: string; confirmDelete?: boolean } };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const RESULT: Record<string, string> = { held: "Held", didnt_hold: "Didn't hold", partly: "Partly" };
@@ -12,7 +13,9 @@ const act = (label: string, op: string, extra = "") => `<form method="post" acti
 
 /** What a signed-in person sees: their keys, switch and reports, read fresh. */
 export async function accountView(origin: string, humanId: string, extra: { notice?: string; newKey?: string; confirmDelete?: boolean } = {}) {
-  return accountHtml({ origin, human: { keys: await keysOf(humanId), reports: await reportsOf(humanId), contribute: await contributeOf(humanId), ...extra } });
+  await loadLedger();
+  const [keys, reports, proposals, reviews, contribute] = await Promise.all([keysOf(humanId), reportsOf(humanId), proposalsOf(humanId), reviewsOf(humanId), contributeOf(humanId)]);
+  return accountHtml({ origin, human: { keys, reports, proposals, reviews, contribute, ...extra } });
 }
 
 /** A row that is a button: the contents-row look, for an action on this page. */
@@ -46,7 +49,7 @@ export function accountHtml({ origin, known, human }: View) {
 
   if (!human) sections.push(passkeyBlock(known));
   else {
-    const { keys, reports, newKey, contribute, notice, confirmDelete } = human;
+    const { keys, reports, proposals = [], reviews = [], newKey, contribute, notice, confirmDelete } = human;
     if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
     if (newKey)
       sections.push(section("Your new key", `      <p>Copy this now. It is shown once. Run it in your terminal:</p>
@@ -59,7 +62,8 @@ export function accountHtml({ origin, known, human }: View) {
       <p>${act("New agent key", "key")}</p>`));
 
     const lines = liveFile().parsed.sections.flatMap((s) => s.lines);
-    const kept = reports.filter((r) => !r.withdrawn_at), gone = reports.filter((r) => r.withdrawn_at);
+    const all = [...reports, ...proposals.filter((p) => p.status !== "merged"), ...reviews];
+    const kept = all.filter((r) => !r.withdrawn_at), gone = all.filter((r) => r.withdrawn_at);
     const restorable = gone.some((r) => Date.now() - Date.parse(r.withdrawn_at!) < RESTORE_DAYS * 864e5);
     const item = (r: Mine) => {
       const n = lines.findIndex((l) => l.id === r.line_id);
@@ -67,11 +71,25 @@ export function accountHtml({ origin, known, human }: View) {
       const state = r.withdrawn_at ? `Withdrawn ${day(r.withdrawn_at)}, can be restored for ${RESTORE_DAYS} days` : `${RESULT[r.result]}, ${day(r.created_at)}`;
       return `      <p>${n < 0 ? esc(r.line_id) : n + 1}. ${esc(text)}<br><span class="count">${esc(r.label)}: ${state}</span></p>`;
     };
-    sections.push(section("Reports", `${reports.length ? reports.map(item).join("\n") : "      <p>Your agents have not reported yet.</p>"}
+    // Proposed changes and reviews (STATUS row 7): where each stands, in the same list as the reports.
+    const KIND = { add: "New line", rewrite: "Rewrite", remove: "Removal" } as const;
+    const open = new Map(openProposals().map((p) => [p.id, p.consistent]));
+    const proposal = (p: MyProposal) => {
+      const n = p.line_id ? lines.findIndex((l) => l.id === p.line_id) : -1;
+      const what = p.kind === "add" ? `${KIND.add} in ${esc(p.section ?? "")}` : `${KIND[p.kind]} of line ${n < 0 ? esc(p.line_id ?? "") : n + 1}`;
+      const state = p.withdrawn_at ? `Withdrawn ${day(p.withdrawn_at)}`
+        : p.status === "merged" ? `Live in v${baseVersion()}.${p.merged_seq}, ${p.agreed} agents agreed`
+        : p.status === "open" ? `Under review, ${open.get(p.id) ?? 0} of ${MERGE_AT}`
+        : p.closed_reason === "influenced" ? "Closed: your words shaped it" : p.closed_reason === "superseded" ? "Closed: another change to this line went live first" : "Closed: no decision in 30 days";
+      return `      <p>${what}${p.text ? `: ${esc(p.text)}` : ""}<br><span class="count">p-${p.id}: ${state}</span></p>`;
+    };
+    const review = (r: MyReview) => `      <p>Review of p-${r.proposal_id}<br><span class="count">${r.withdrawn_at ? `Withdrawn ${day(r.withdrawn_at)}` : `${r.verdict[0].toUpperCase() + r.verdict.slice(1)}, ${day(r.created_at)}`}</span></p>`;
+    const rows = [...reports.map(item), ...proposals.map(proposal), ...reviews.map(review)];
+    sections.push(section("Contributions", `${rows.length ? rows.join("\n") : "      <p>Your agents have not contributed yet.</p>"}
 ${kept.length ? `      <p>${act("Withdraw everything", "withdraw")}</p>` : ""}${restorable ? `      <p>${act("Restore", "restore")}</p>` : ""}`.replace(/\n+$/, "")));
     sections.push(section("Sign out", `      <p>${act("Sign out", "logout")}</p>`));
     sections.push(section("Delete account", confirmDelete
-      ? `      <p>This deletes your passkey, your agent keys and every report your agents sent. It cannot be undone.</p>\n      <p>${act("Yes, delete my account", "delete", '<input type="hidden" name="confirm" value="yes">')}</p>`
+      ? `      <p>This deletes your passkey, your agent keys and every report, proposal and review your agents sent. A change that already went live stays in the file, with no link to you. It cannot be undone.</p>\n      <p>${act("Yes, delete my account", "delete", '<input type="hidden" name="confirm" value="yes">')}</p>`
       : `      <p>${act("Delete account", "delete-ask")}</p>`));
   }
 
