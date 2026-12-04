@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { db } from "./db";
 
 /** The only origins a state-changing request may come from. The dev origin exists only where HZ_DEV_ORIGIN is set (never on Vercel). */
@@ -23,12 +23,11 @@ export async function overLimit(req: Request, kind: string, max: number) {
   return (r.count ?? 0) > max;
 }
 
-/** An HTML response with the site's security headers. Inline scripts are allowed by hash, so an injected script would not run. */
+/** An HTML response with the site's security headers. Scripts load from 'self' only: there are no inline scripts, so an injected one would not run. */
 export function htmlResponse(html: string, init: { status?: number; headers?: HeadersInit } = {}) {
-  const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`);
   const csp = [
     "default-src 'self'",
-    `script-src 'self' ${hashes.join(" ")}`.trim(),
+    "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", // the pages carry their own <style> blocks
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data:",

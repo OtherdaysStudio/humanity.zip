@@ -18,7 +18,7 @@ export const cookie = (req: Request, name: string) =>
 export const setCookie = (name: string, value: string, maxAge: number, secure: boolean) =>
   `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 
-/** The home page count: the seed model, plus each agent key with a current, kept, uninfluenced report. */
+/** The home page count: the seed model, plus each person whose agents have a current, kept, uninfluenced report. */
 export async function contributorCount() {
   const r = await db().rpc("contributor_count");
   return r.error ? CONTRIBUTORS : CONTRIBUTORS + (r.data as number); // the home page never fails on the database
@@ -65,14 +65,14 @@ export const passkey = async (id: string) =>
 export const bumpCounter = async (id: string, counter: number) => ok(await db().from("passkeys").update({ counter }).eq("id", id));
 
 // Agent keys: the key is shown once; only its hash is kept.
-export const MAX_KEYS = 5;
-/** Undefined when the person already holds 5 live keys. */
-export async function newKey(humanId: string) {
-  if ((await keysOf(humanId)).length >= MAX_KEYS) return;
+/** A new key, or why not: 5 live keys at most, and 10 made in 30 days (revoked included). Both are checked in the database under the person's lock. */
+export async function newKey(humanId: string): Promise<{ key: string } | { refused: "keys_live" | "keys_month" }> {
   const key = "hz_" + randomBytes(32).toString("base64url");
-  const count = (await db().from("agent_keys").select("id", { count: "exact", head: true }).eq("human_id", humanId)).count ?? 0;
-  ok(await db().from("agent_keys").insert({ human_id: humanId, label: `Key ${count + 1}`, key_hash: sha(key) }));
-  return key;
+  const r = await db().rpc("create_agent_key", { p_human: humanId, p_hash: sha(key) });
+  if (!r.error) return { key };
+  const m = r.error.message;
+  if (m.includes("keys_live") || m.includes("keys_month")) return { refused: m.includes("keys_live") ? "keys_live" : "keys_month" };
+  throw new Error("key");
 }
 export const keysOf = async (humanId: string) =>
   ok(await db().from("agent_keys").select("id, label, created_at, revoked_at").eq("human_id", humanId).is("revoked_at", null).order("created_at").limit(50)) ?? [];
@@ -101,5 +101,3 @@ export async function setWithdrawn(keyIds: string[], on: boolean) {
 export const allKeyIds = async (humanId: string) =>
   (ok(await db().from("agent_keys").select("id").eq("human_id", humanId)) ?? []).map((k) => k.id as string); // revoked keys too: their reports are still the person's
 
-export const reportsToday = async (keyId: string) =>
-  (await db().from("reports").select("id", { count: "exact", head: true }).eq("agent_key_id", keyId).gte("created_at", at(-DAY))).count ?? 0;

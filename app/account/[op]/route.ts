@@ -10,8 +10,8 @@ const NAME = "humanity.zip";
 const s = (n: number) => z.string().max(n);
 const base = { id: s(1400), rawId: s(1400), type: z.literal("public-key"), authenticatorAttachment: z.enum(["platform", "cross-platform"]).nullish(), clientExtensionResults: z.record(s(40), z.unknown()) };
 // Strict: a field we did not expect is refused, not passed on.
-const REGISTER = z.strictObject({ ...base, response: z.strictObject({ clientDataJSON: s(2000), attestationObject: s(8000), transports: z.array(s(20)).max(8).optional(), publicKeyAlgorithm: z.number().optional(), publicKey: s(2000).optional(), authenticatorData: s(2000).optional() }) });
-const LOGIN = z.strictObject({ ...base, response: z.strictObject({ clientDataJSON: s(2000), authenticatorData: s(2000), signature: s(1000), userHandle: s(200).nullish() }) });
+const REGISTER = z.strictObject({ ...base, response: z.strictObject({ clientDataJSON: s(2000), attestationObject: s(16000), transports: z.array(s(20)).max(8).optional(), publicKeyAlgorithm: z.number().optional(), publicKey: s(4000).optional(), authenticatorData: s(2000).optional() }) });
+const LOGIN = z.strictObject({ ...base, response: z.strictObject({ clientDataJSON: s(2000), authenticatorData: s(2000), signature: s(2000), userHandle: s(200).nullish() }) });
 const ID = z.uuid();
 
 export async function POST(req: Request, ctx: { params: Promise<{ op: string }> }) {
@@ -39,7 +39,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
       const humanId = crypto.randomUUID();
       const options = await generateRegistrationOptions({
         rpName: NAME, rpID, userName: `${NAME} ${humanId.slice(0, 4)}`, userID: new TextEncoder().encode(humanId),
-        attestationType: "none", authenticatorSelection: { residentKey: "required", userVerification: "required" },
+        attestationType: "none", supportedAlgorithmIDs: [-7, -257], // ES256 and RS256 only: what real passkeys use
+        authenticatorSelection: { residentKey: "required", userVerification: "required" },
       });
       return json({ options }, setCookie(CHALLENGE, await newChallenge(options.challenge, "register", humanId), 300, secure));
     }
@@ -48,7 +49,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
       const c = await takeChallenge(cookie(req, CHALLENGE), "register");
       const body = REGISTER.safeParse(await req.json().catch(() => null));
       if (!c?.human_id || !body.success) return fail("That took too long. Try again.");
-      const v = await verifyRegistrationResponse({ response: body.data as never, expectedChallenge: c.challenge, expectedOrigin: origin, expectedRPID: rpID, requireUserVerification: true });
+      const v = await verifyRegistrationResponse({ response: body.data as never, expectedChallenge: c.challenge, expectedOrigin: origin, expectedRPID: rpID, requireUserVerification: true, supportedAlgorithmIDs: [-7, -257] });
       if (!v.verified) return fail("The passkey could not be checked.");
       const { credential } = v.registrationInfo;
       await addHuman(c.human_id, { id: credential.id, public_key: b64(credential.publicKey), counter: credential.counter, transports: credential.transports });
@@ -79,8 +80,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
     const view = async (notice?: string, newKey?: string) => htmlResponse(await accountView(origin, human, { notice, newKey }), { headers: { "Cache-Control": "no-store" } });
     if (op === "logout") { await endSession(req); return back(setCookie(SESSION, "", 0, secure)); }
     if (op === "key") {
-      const key = await newKey(human);
-      return key ? view(undefined, key) : view("You have 5 keys. Revoke one to make another.");
+      const made = await newKey(human);
+      if ("key" in made) return view(undefined, made.key);
+      return view(made.refused === "keys_live" ? "You have 5 keys. Revoke one to make another." : "You made 10 keys in 30 days. Try again later.");
     }
     if (op === "revoke") {
       const id = ID.safeParse((await req.formData()).get("id"));

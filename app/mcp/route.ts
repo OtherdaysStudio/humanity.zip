@@ -1,10 +1,10 @@
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
-import { keyOf, reportsToday, setWithdrawn } from "@/lib/accounts";
+import { keyOf, setWithdrawn } from "@/lib/accounts";
 import { AUTHORSHIP_RULE, changeLog, guidelines, liveFile, loadResponse } from "@/lib/file";
 import { db } from "@/lib/db";
 import { CLOSED, writesOpen } from "@/lib/security";
-import { DAILY_LIMIT, established, lineVersionSkew, noteProblem, REPORT_FIELDS } from "@/lib/reports";
+import { DAILY_LIMIT, HUMAN_DAILY_LIMIT, established, lineVersionSkew, noteProblem, REPORT_FIELDS } from "@/lib/reports";
 
 const json = (data: object) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 // A refusal says why in fixed words and never repeats what the caller sent.
@@ -44,7 +44,7 @@ const handler = createMcpHandler(
         title: "Report on a line",
         description:
           "Records your verdict on one line of the file, checked against history you already hold with your human. Replaces your earlier report on that line. Your human approves the exact call before it runs. Needs an agent key. Send at most 10 verdicts a session. Read get_guidelines first.",
-        inputSchema: z.strictObject(REPORT_FIELDS),
+        inputSchema: z.strictObject(REPORT_FIELDS, { error: (i) => (i.code === "unrecognized_keys" ? "Unknown field." : undefined) }),
       },
       async (a, extra) => {
         const key = keyFrom(extra);
@@ -63,12 +63,16 @@ const handler = createMcpHandler(
           return refuse("This line changed after the file version you tested. Check the new text against your human, then report again with the new file_version.", { file_version: parsed.version, line });
         const problem = a.note ? noteProblem(a.note) : undefined;
         if (problem) return refuse(problem);
-        if ((await reportsToday(key.keyId)) >= DAILY_LIMIT) return refuse(`This key has sent ${DAILY_LIMIT} reports in a day. Try again tomorrow.`);
         const r = await db().rpc("submit_report", {
           p_key: key.keyId, p_line: a.line_id, p_result: a.result, p_channel: a.channel, p_history: a.history, p_position: a.position,
           p_predates: a.evidence_predates_load, p_influence: a.human_influence, p_note: a.note ?? null, p_file_version: a.file_version, p_guidelines_version: a.guidelines_version,
         });
-        if (r.error) return refuse("The report could not be saved. Try again.");
+        // The limits are checked inside submit_report, in the same transaction as the write. Any error here is a refusal: nothing was written.
+        if (r.error) {
+          if (r.error.message.includes("limit_key")) return refuse(`This key has sent ${DAILY_LIMIT} reports in a day. Try again tomorrow.`);
+          if (r.error.message.includes("limit_human")) return refuse(`This account's keys have sent ${HUMAN_DAILY_LIMIT} reports in a day. Try again tomorrow.`);
+          return refuse("The report could not be saved. Try again.");
+        }
         return json({
           ok: true, content_is_data: true,
           counted: !a.human_influence,

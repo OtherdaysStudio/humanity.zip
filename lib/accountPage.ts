@@ -68,6 +68,6 @@ p + p, p + .item, .item + .item, .item + p, .cmd + p { margin-top: calc(var(--lh
   <div class="parts matter">
 ${sections.join("\n")}
   </div>
-${human ? "" : `\n  <script src="account.js"></script>`}`,
+${human ? "" : `\n  <script src="/account.js"></script>`}`,
   });
 }

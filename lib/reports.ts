@@ -14,7 +14,8 @@ export const REPORT_FIELDS = {
   note: z.string().max(280).optional().describe("Optional. One plain observation, no names, links, numbers with units or quotes."),
 };
 
-export const DAILY_LIMIT = 50;
+// Enforced in submit_report (supabase/migrations), under a lock; these are the words the refusal uses.
+export const DAILY_LIMIT = 50, HUMAN_DAILY_LIMIT = 250;
 export const ACCOUNT_MIN_AGE_DAYS = 14; // Lovish, 2026-12-04: younger accounts may report; their reports count zero in scoring (row 5) until this age
 
 const LINK = /https?:\/\/|www\.|\b[\w-]+\.(com|org|net|io|ai|zip|dev|app|co|me|xyz)\b/i;
@@ -38,4 +39,5 @@ export function lineVersionSkew(lineId: string, fileVersion: string, log: Entry[
   return log.slice(at + 1).some((e) => e.changes.some((c) => c.target === lineId)) ? "changed" : "current";
 }
 
+// Scoring (row 5) reads this per human: weight follows distinct established accounts, never keys.
 export const established = (humanCreated: string, now = Date.now()) => now - Date.parse(humanCreated) >= ACCOUNT_MIN_AGE_DAYS * 864e5;

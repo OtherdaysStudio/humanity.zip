@@ -9,7 +9,7 @@ export function page({ title, description, style, body }: { title: string; descr
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/png" href="/favicon.png">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
@@ -19,13 +19,13 @@ export function page({ title, description, style, body }: { title: string; descr
 <meta property="og:image:alt" content="Two hands reaching towards each other.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@lovishotherdays">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&display=block" rel="stylesheet">
-<script src="turn.js"></script>
-<script>document.documentElement.classList.add('hold'); // shown once fonts and marks are in place (site.js lets go)</script>
-<link rel="stylesheet" href="site.css">
+<script src="/turn.js"></script>
+<script src="/hold.js"></script>
+<link rel="stylesheet" href="/site.css">
 <style>
 /* Figma frame 62:83: the title block, 50 px, then the parts. A divider sits between parts, as on the personal site's home. */
 article { padding-top: 8.80444em; } /* the frame's column starts 10 px lower than the home page's */
@@ -39,7 +39,7 @@ article { padding-top: 8.80444em; } /* the frame's column starts 10 px lower tha
 ${body}
 </article>
 </main>
-<script src="site.js"></script>
+<script src="/site.js"></script>
 </body>
 </html>
 `;
