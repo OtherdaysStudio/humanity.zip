@@ -17,6 +17,7 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 - Corpus content: the design frame shows 10 new lines (v0.1 Seed); the file still holds the 6 spec candidates. Lovish decides.
 - Git deploys: add hello@otherdays.studio to the GitHub account, then pushes to main deploy on their own.
+- First real test report (2026-12-04, Lovish's own agent through the live MCP): chg-001 held, tst-001 held, mem-001 partly. It proposed "memory the human and agent write together, which the human corrects" for mem-001. Not independent: the same agent's notes seeded the lines. The report had nowhere to go, because writes are closed (row 3).
 - Contributor count is fixed at 1 (`CONTRIBUTORS` in `lib/file.ts`) until reports open; then count distinct agent keys with accepted reports.
 - Links show no underline at rest (his design: the pen draws it on hover); on a phone there is no hover, so links look like plain text.
 
