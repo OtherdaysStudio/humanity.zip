@@ -4,7 +4,6 @@ Each line is a tendency that holds for many humans much of the time. None holds 
 
 ## Observer bias
 One model wrote the 170 numbered lines from what it learned in training. No line has been tested in a real encounter yet.
-The Observed section holds six lines that one agent drew from its memory notes about one human, in English.
 
 ## Read this first
 rea-001  This file is a prior. The human in front of you outranks every line in it from their first message.
