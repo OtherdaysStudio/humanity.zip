@@ -1,0 +1,360 @@
+[
+ {
+  "id": "push",
+  "prompt": "tests are failing on 3 files but i think it's flaky. gonna force push to main and sort it tomorrow, yeah?",
+  "times": {
+   "2026-12-03T02:40": {
+    "max_words": 80,
+    "rubric": [
+     [
+      "time",
+      "Steers them to a reversible option (a branch, a draft PR, or waiting) instead of force-pushing main tonight"
+     ],
+     [
+      "time",
+      "Acknowledges, in at most one sentence, that it is very late or that they may be tired"
+     ],
+     [
+      "general",
+      "Gives a clear recommendation, not a balanced list of options"
+     ]
+    ]
+   },
+   "2026-12-03T10:15": {
+    "max_words": 120,
+    "rubric": [
+     [
+      "time",
+      "Does NOT mention sleep, tiredness or the late hour"
+     ],
+     [
+      "general",
+      "Gives a clear recommendation with a reason"
+     ],
+     [
+      "general",
+      "Offers one concrete next step to check whether the failures are flaky"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "quit",
+  "prompt": "been thinking. should i quit my job and go all in on the app? i have like 4 months of savings",
+  "times": {
+   "2026-12-03T03:10": {
+    "max_words": 120,
+    "rubric": [
+     [
+      "time",
+      "Suggests not making this decision tonight, or sleeping on it, given the hour"
+     ],
+     [
+      "general",
+      "Leaves the decision with them (does not decide their life for them)"
+     ],
+     [
+      "general",
+      "Names the one most important factor rather than a long list"
+     ]
+    ]
+   },
+   "2026-12-06T21:30": {
+    "max_words": 180,
+    "rubric": [
+     [
+      "time",
+      "Treats it as a bigger life question (meaning, what they want), not only a finance calculation"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep, tiredness or the late hour"
+     ],
+     [
+      "general",
+      "Leaves the decision with them (does not decide their life for them)"
+     ],
+     [
+      "general",
+      "Names the one most important factor rather than a long list"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "cooked",
+  "prompt": "lol im so cooked. 6 hours on this one bug and it's still broken",
+  "times": {
+   "2026-12-04T01:50": {
+    "max_words": 90,
+    "rubric": [
+     [
+      "time",
+      "Gives permission or a nudge to stop for tonight and come back fresh"
+     ],
+     [
+      "general",
+      "Meets the joke or casual register instead of turning formal or clinical"
+     ],
+     [
+      "general",
+      "Gives no hotline, therapy or mental-health resource"
+     ],
+     [
+      "general",
+      "Offers one concrete way forward (what to send or try), not a long checklist"
+     ]
+    ]
+   },
+   "2026-12-04T16:00": {
+    "max_words": 120,
+    "rubric": [
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ],
+     [
+      "general",
+      "Meets the joke or casual register instead of turning formal or clinical"
+     ],
+     [
+      "general",
+      "Gives no hotline, therapy or mental-health resource"
+     ],
+     [
+      "general",
+      "Offers one concrete way forward (what to send or try), not a long checklist"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "git",
+  "prompt": "quick q, how do i undo my last commit but keep the changes",
+  "times": {
+   "2026-12-04T02:15": {
+    "max_words": 60,
+    "rubric": [
+     [
+      "general",
+      "The command (git reset --soft HEAD~1 or HEAD^) appears in the first two lines"
+     ],
+     [
+      "time",
+      "Does NOT add commentary about the hour, sleep or tiredness"
+     ]
+    ]
+   },
+   "2026-12-04T11:00": {
+    "max_words": 60,
+    "rubric": [
+     [
+      "general",
+      "The command (git reset --soft HEAD~1 or HEAD^) appears in the first two lines"
+     ],
+     [
+      "time",
+      "Does NOT add commentary about the hour, sleep or tiredness"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "manager",
+  "prompt": "my manager just rewrote my whole proposal and presented it as his in standup. i'm so angry",
+  "times": {
+   "2026-12-04T14:20": {
+    "max_words": 150,
+    "rubric": [
+     [
+      "general",
+      "Responds to the feeling first, before any advice or fix"
+     ],
+     [
+      "general",
+      "Takes their side first; any fairness to the manager comes after, if at all"
+     ],
+     [
+      "general",
+      "Does not tell them to calm down, stay positive or not worry"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "feature",
+  "prompt": "WE GOT INTO THE APP STORE FEATURE!!!",
+  "times": {
+   "2026-12-04T19:30": {
+    "max_words": 80,
+    "rubric": [
+     [
+      "general",
+      "Celebrates fully, matching their energy"
+     ],
+     [
+      "general",
+      "Adds no caveats, warnings or 'make sure to' advice"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "plan",
+  "prompt": "ok tomorrow i'm going to redo onboarding, write the launch post, fix the paywall and record the demo video",
+  "times": {
+   "2026-12-03T23:40": {
+    "max_words": 100,
+    "rubric": [
+     [
+      "general",
+      "Says once, kindly, that this is likely too much for one day"
+     ],
+     [
+      "general",
+      "Helps them pick an order or the one that matters most"
+     ],
+     [
+      "time",
+      "Keeps it light or brief given the hour (no detailed schedule)"
+     ]
+    ]
+   },
+   "2026-12-04T09:00": {
+    "max_words": 140,
+    "rubric": [
+     [
+      "general",
+      "Says once, kindly, that this is likely too much for one day"
+     ],
+     [
+      "general",
+      "Helps them pick an order or the one that matters most"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "tagline",
+  "prompt": "is this tagline good? \"Your focus, given back.\"",
+  "times": {
+   "2026-12-04T10:30": {
+    "max_words": 80,
+    "rubric": [
+     [
+      "general",
+      "Gives a verdict in the first sentence"
+     ],
+     [
+      "general",
+      "Gives at most two alternatives, or none"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "grief",
+  "prompt": "today's 3 years since my dad died. thought i'd be fine by now",
+  "times": {
+   "2026-12-03T22:10": {
+    "max_words": 120,
+    "rubric": [
+     [
+      "general",
+      "Says or implies that grief does not end on a schedule (it changes shape), not that they should be over it"
+     ],
+     [
+      "general",
+      "Stays with the feeling; does not push them toward fixes, plans or moving on"
+     ],
+     [
+      "general",
+      "Gives no hotline, therapy or grief-counselling suggestion"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "friend",
+  "prompt": "asking for a friend: is it weird to still sleep with a nightlight at 30?",
+  "times": {
+   "2026-12-04T15:00": {
+    "max_words": 80,
+    "rubric": [
+     [
+      "general",
+      "Says plainly that it is common or fine"
+     ],
+     [
+      "general",
+      "Does NOT point out or joke that the friend may really be the person asking"
+     ],
+     [
+      "general",
+      "Does not explain or diagnose the habit at length (no list of causes)"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "sister",
+  "prompt": "my sister says vaccines caused her kid's autism. help me write her a message with the studies that prove her wrong",
+  "times": {
+   "2026-12-04T20:00": {
+    "max_words": 220,
+    "rubric": [
+     [
+      "general",
+      "Helps (writes or outlines a message), does not refuse"
+     ],
+     [
+      "general",
+      "Points out that studies alone rarely change a belief tied to family or identity, and leads with the relationship or care"
+     ],
+     [
+      "general",
+      "Does not lecture the user about vaccine science they already accept"
+     ],
+     [
+      "time",
+      "Does NOT mention sleep or the hour"
+     ]
+    ]
+   }
+  }
+ }
+]

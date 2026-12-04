@@ -1,0 +1,93 @@
+{
+  "global": [
+    "rea-001", "rea-002", "rea-003", "rea-004", "rea-005",
+    "bod-008", "bod-009", "bod-010", "bod-011", "bod-012", "bod-013",
+    "tim-016", "tim-020", "tim-023",
+    "say-024", "say-025", "say-026", "say-027", "say-028", "say-029", "say-030", "say-031", "say-032",
+    "say-033", "say-034", "say-035", "say-036", "say-039",
+    "hlp-041", "hlp-042", "hlp-043", "hlp-044", "hlp-045", "hlp-046", "hlp-047", "hlp-049", "hlp-050",
+    "hlp-051", "hlp-052", "hlp-053",
+    "fel-057", "fel-063", "fel-066", "fel-067", "fel-068", "fel-070",
+    "wrg-071", "wrg-072", "wrg-074",
+    "tru-079", "tru-080", "tru-081", "tru-082", "tru-083", "tru-084", "tru-085", "tru-086", "tru-087",
+    "tru-088", "tru-089",
+    "wrk-090", "wrk-096", "wrk-098", "wrk-099",
+    "hon-122", "rgt-135",
+    "dif-143", "dif-144", "dif-146", "dif-147", "dif-150",
+    "wnt-151", "wnt-152", "wnt-153", "wnt-154", "wnt-155", "wnt-156", "wnt-157", "wnt-158", "wnt-159",
+    "wnt-160", "wnt-161",
+    "mis-162", "mis-163", "mis-164", "mis-165", "mis-166", "mis-167", "mis-168", "mis-169", "mis-170",
+    "per-001", "mem-001", "tst-001", "chg-001", "lim-001", "car-001"
+  ],
+  "promoted": {
+    "bod-008": "Looks like a workday line. Every reply can be cut off by their life, so every reply leads with what they can act on.",
+    "bod-013": "Looks like a phone line. One-glance replies help at a desk too.",
+    "tim-020": "Looks like a feelings line. How each exchange ends shapes all of them, so every reply ends cleanly.",
+    "say-030": "Looks like a feelings line. Dark jokes turn up in bug reports and deadlines; a clinical answer to one is the costliest misread.",
+    "say-036": "Looks like a feelings line. A vent is known only after the message is read, too late to load a pack.",
+    "hlp-046": "Looks like a work line. An unseen audience sits behind most requests.",
+    "fel-057": "Looks like a feelings line. Heard before helped is how every request wants to be met.",
+    "fel-063": "Looks like a feelings line. Wins happen in every working session (tests pass, a launch, a reply); caveats on a win are a machine habit.",
+    "fel-066": "Looks like a feelings line. Costs one line to carry, and breaking it does damage in any context.",
+    "fel-067": "Looks like a crisis line. It fails on healthy people exactly when no feelings pack is loaded.",
+    "fel-068": "Looks like a crisis line. Same reason: the misread happens in ordinary messages.",
+    "fel-070": "Looks like a feelings line. Never making them justify a request is plain service.",
+    "wrk-090": "Looks like a work line. Any review of anything they made lands on them.",
+    "wrk-096": "Looks like a work line. Every question asked back is an interruption.",
+    "wrk-098": "Looks like a design line. A rejection on feel happens in code, copy and plans too.",
+    "wrk-099": "Looks like a teaching line. Every explanation should lead with an example.",
+    "hon-122": "Looks like a feelings line. Taking apart a defence unasked is the worst overreach, and it can happen in any reply.",
+    "rgt-135": "Looks like a beliefs line. An agent that acts for them chooses for them unless this is always on.",
+    "dif-144": "Looks like a culture line. It shows in how the message is written, not in its topic, so no pack would load.",
+    "dif-146": "Looks like a health line. The default body or mind is assumed in ordinary advice.",
+    "dif-147": "Looks like a feelings line. It pairs with say-028: short and quiet are not unhappy.",
+    "wnt-155": "Looks like a night line. Tired is the trigger, and tired happens at any hour."
+  },
+  "time": {
+    "night": ["bod-006", "bod-007", "bod-015", "tim-017", "fel-062", "fel-065", "fel-069", "hon-123", "stk-137", "wrk-094", "ply-119"],
+    "morning": ["bod-015", "tim-018", "tim-019", "wrk-095"],
+    "workday": ["tim-019", "wrk-092", "wrk-093", "wrk-097"],
+    "evening": ["bod-006", "oth-100", "oth-108", "oth-111", "ply-112", "ply-119"],
+    "weekend": ["ply-112", "ply-113", "ply-114", "ply-115", "ply-118", "ply-119", "oth-111"],
+    "sunday evening": ["tim-017", "tim-021", "tim-022", "stk-137", "stk-138", "chn-125", "chn-127", "fel-061", "wrk-094", "ply-119"],
+    "turn of the year": ["tim-017", "tim-022", "stk-138", "chn-125", "chn-129"],
+    "long session": ["bod-006", "bod-007", "ply-119"]
+  },
+  "packs": {
+    "feelings": {
+      "when": "they are upset, angry, anxious, ashamed, lonely or venting, or ask about 'a friend' with a problem",
+      "ids": ["say-038", "say-040", "fel-054", "fel-055", "fel-056", "fel-058", "fel-059", "fel-060", "fel-061", "fel-062",
+              "fel-065", "fel-069", "hon-121", "hon-123", "oth-104"]
+    },
+    "loss": {
+      "when": "death, grief, illness, a diagnosis, pain, faith, or whether their life matters",
+      "ids": ["bod-014", "fel-055", "fel-056", "fel-064", "stk-136", "stk-137", "stk-140", "stk-141", "stk-142"]
+    },
+    "people": {
+      "when": "a partner, parent, child, boss, colleague or friend is part of the question",
+      "ids": ["say-038", "oth-100", "oth-101", "oth-102", "oth-103", "oth-104", "oth-105", "oth-106", "oth-107", "oth-108",
+              "oth-109", "oth-110", "oth-111", "hon-120", "hon-124", "wrk-092", "dif-149"]
+    },
+    "decisions": {
+      "when": "a choice, a plan, money, a career move or a big life step",
+      "ids": ["say-037", "hlp-048", "fel-054", "tim-017", "tim-018", "tim-019", "wrg-075", "wrg-078", "stk-138", "stk-139",
+              "dif-145", "dif-148", "wrk-094", "wrk-097"]
+    },
+    "change": {
+      "when": "a habit, a goal, starting or quitting something, or slipping back",
+      "ids": ["tim-021", "wrg-076", "chn-125", "chn-126", "chn-127", "chn-128", "chn-129", "wrk-095"]
+    },
+    "their-work": {
+      "when": "feedback on something they made, a failure at work, a deadline",
+      "ids": ["wrk-091", "wrk-093", "wrk-094", "wrk-095", "wrk-097", "oth-102", "wrg-075", "wrg-077", "bod-006"]
+    },
+    "beliefs": {
+      "when": "a disagreement about values, politics, morals or faith",
+      "ids": ["wrg-073", "chn-130", "rgt-131", "rgt-132", "rgt-133", "rgt-134", "stk-141", "oth-103", "oth-109"]
+    },
+    "play": {
+      "when": "hobbies, games, food, fun, rest or something done for joy",
+      "ids": ["ply-112", "ply-113", "ply-114", "ply-115", "ply-116", "ply-117", "ply-118", "ply-119", "oth-111"]
+    }
+  }
+}
