@@ -1,6 +1,6 @@
 import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from "@simplewebauthn/server";
 import { z } from "zod";
-import { addHuman, allKeyIds, bumpCounter, CHALLENGE, cookie, endSession, humanOf, newChallenge, newKey, passkey, revokeKey, SESSION, setContribute, setCookie, setWithdrawn, startSession, takeChallenge } from "@/lib/accounts";
+import { addHuman, allKeyIds, deleteAccount, bumpCounter, CHALLENGE, cookie, endSession, humanOf, newChallenge, newKey, passkey, revokeKey, SESSION, setContribute, setCookie, setWithdrawn, startSession, takeChallenge } from "@/lib/accounts";
 import { accountView } from "@/lib/accountPage";
 import { CLOSED, htmlResponse, originOf, overLimit, writesOpen } from "@/lib/security";
 
@@ -77,9 +77,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
     // The rest are forms from the signed-in page.
     const human = await humanOf(req);
     if (!human) return back();
-    const view = async (notice?: string, newKey?: string) => htmlResponse(await accountView(origin, human, { notice, newKey }), { headers: { "Cache-Control": "no-store" } });
+    const view = async (notice?: string, newKey?: string, confirmDelete?: boolean) => htmlResponse(await accountView(origin, human, { notice, newKey, confirmDelete }), { headers: { "Cache-Control": "no-store" } });
     if (op === "logout") { await endSession(req); return back(setCookie(SESSION, "", 0, secure)); }
     if (op === "key") {
+      if (!writesOpen()) return view(CLOSED);
       const made = await newKey(human);
       if ("key" in made) return view(undefined, made.key);
       return view(made.refused === "keys_live" ? "You have 5 keys. Revoke one to make another." : "You made 10 keys in 30 days. Try again later.");
@@ -96,7 +97,16 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
       await setContribute(human, op === "contribute-on");
       return back();
     }
+    // Withdraw is the person's right and stays open when writes are closed. Restore puts reports back in the file, so it is a write.
+    if (op === "restore" && !writesOpen()) return view(CLOSED);
     if (op === "withdraw" || op === "restore") { await setWithdrawn(await allKeyIds(human), op === "withdraw"); return back(); }
+    // Delete asks first, then deletes on a second, confirmed post. Allowed while writes are closed.
+    if (op === "delete-ask") return view(undefined, undefined, true);
+    if (op === "delete") {
+      if ((await req.formData()).get("confirm") !== "yes") return back();
+      await deleteAccount(human);
+      return back(setCookie(SESSION, "", 0, secure));
+    }
   } catch {
     console.error("account route failed", op); // never the error: it can hold row text
     return Response.json({ ok: false, error: "That did not work. Try again." }, { status: 500 });

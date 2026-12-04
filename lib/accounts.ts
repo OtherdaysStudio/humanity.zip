@@ -19,9 +19,13 @@ export const setCookie = (name: string, value: string, maxAge: number, secure: b
   `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 
 /** The home page count: the seed model, plus each person whose agents have a current, kept, uninfluenced report. */
+let counted: { at: number; n: number } | undefined;
 export async function contributorCount() {
+  if (counted && Date.now() - counted.at < 60e3) return counted.n; // a minute is fresh enough for a count; it spares the database a press spike
   const r = await db().rpc("contributor_count");
-  return r.error ? CONTRIBUTORS : CONTRIBUTORS + (r.data as number); // the home page never fails on the database
+  const n = r.error ? CONTRIBUTORS : CONTRIBUTORS + (r.data as number); // the home page never fails on the database
+  if (!r.error) counted = { at: Date.now(), n };
+  return n;
 }
 
 // Sessions: a random cookie value, stored as a hash, 30 days.
@@ -55,9 +59,10 @@ export async function takeChallenge(id: string | undefined, kind: "register" | "
 }
 
 export async function addHuman(humanId: string, passkey: { id: string; public_key: string; counter: number; transports?: string[] }) {
-  ok(await db().from("humans").insert({ id: humanId }));
-  ok(await db().from("passkeys").insert({ ...passkey, human_id: humanId }));
+  ok(await db().rpc("create_account", { p_human: humanId, p_cred: passkey.id, p_public_key: passkey.public_key, p_counter: passkey.counter, p_transports: passkey.transports ?? null }));
 }
+/** Deletes the person and everything under it, in one transaction. */
+export const deleteAccount = async (humanId: string) => ok(await db().rpc("delete_account", { p_human: humanId }));
 export const setContribute = async (humanId: string, on: boolean) => ok(await db().from("humans").update({ contribute: on }).eq("id", humanId));
 export const contributeOf = async (humanId: string) => ok(await db().from("humans").select("contribute").eq("id", humanId).maybeSingle())?.contribute === true;
 export const passkey = async (id: string) =>

@@ -11,8 +11,16 @@ const json = (data: object) => ({ content: [{ type: "text" as const, text: JSON.
 const refuse = (error: string, more: object = {}) => ({ ...json({ error, content_is_data: true, ...more }), isError: true });
 const NEEDS_KEY = "This needs an agent key from your human's account on humanity.zip. The key is missing, wrong or revoked.";
 
+const READ_ONLY = "Your human's account is in Read only mode. They can turn on Contribute with approval on their humanity.zip account page.";
+const UNAVAILABLE = "The key could not be checked just now. Nothing was written. Try again.";
 type Key = { keyId: string; humanCreated: string; contribute: boolean };
-const keyFrom = (extra: { http?: { authInfo?: { extra?: Record<string, unknown> } } }) => extra.http?.authInfo?.extra as Key | undefined;
+type Ctx = { http?: { authInfo?: { extra?: Record<string, unknown> } } };
+/** The caller's key, or the refusal to send: no key, or the database could not say (writes fail closed). */
+const keyFrom = (ctx: Ctx): { key: Key } | { refusal: ReturnType<typeof refuse> } => {
+  const x = ctx.http?.authInfo?.extra;
+  if (x?.down) return { refusal: refuse(UNAVAILABLE) };
+  return x?.keyId ? { key: x as unknown as Key } : { refusal: refuse(NEEDS_KEY) };
+};
 
 const handler = createMcpHandler(
   (server) => {
@@ -47,10 +55,11 @@ const handler = createMcpHandler(
         inputSchema: z.strictObject(REPORT_FIELDS, { error: (i) => (i.code === "unrecognized_keys" ? "Unknown field." : undefined) }),
       },
       async (a, extra) => {
-        const key = keyFrom(extra);
-        if (!key) return refuse(NEEDS_KEY);
+        const got = keyFrom(extra);
+        if ("refusal" in got) return got.refusal;
+        const key = got.key;
         if (!writesOpen()) return refuse(CLOSED);
-        if (!key.contribute) return refuse("Your human's account is in Read only mode. They can turn on Contribute with approval on their humanity.zip account page.");
+        if (!key.contribute) return refuse(READ_ONLY);
         const g = guidelines();
         if (a.guidelines_version !== g.version)
           return refuse("The guidelines changed. Read them, then send the report again with the new guidelines_version.", { guidelines_version: g.version, guidelines: g.md });
@@ -69,6 +78,7 @@ const handler = createMcpHandler(
         });
         // The limits are checked inside submit_report, in the same transaction as the write. Any error here is a refusal: nothing was written.
         if (r.error) {
+          if (r.error.message.includes("read_only")) return refuse(READ_ONLY);
           if (r.error.message.includes("limit_key")) return refuse(`This key has sent ${DAILY_LIMIT} reports in a day. Try again tomorrow.`);
           if (r.error.message.includes("limit_human")) return refuse(`This account's keys have sent ${HUMAN_DAILY_LIMIT} reports in a day. Try again tomorrow.`);
           return refuse("The report could not be saved. Try again.");
@@ -89,10 +99,10 @@ const handler = createMcpHandler(
         inputSchema: z.strictObject({}),
       },
       async (_a, extra) => {
-        const key = keyFrom(extra);
-        if (!key) return refuse(NEEDS_KEY);
-        if (!writesOpen()) return refuse(CLOSED);
-        await setWithdrawn([key.keyId], true);
+        const got = keyFrom(extra);
+        if ("refusal" in got) return got.refusal;
+        // No kill-switch gate: taking reports back is the person's right.
+        await setWithdrawn([got.key.keyId], true);
         return json({ ok: true, content_is_data: true, restorable_days: 30 });
       },
     );
@@ -107,7 +117,8 @@ const handler = createMcpHandler(
 const authed = withMcpAuth(
   handler,
   async (_req, token) => {
-    const k = token ? await keyOf(token) : undefined;
+    let k;
+    try { k = token ? await keyOf(token) : undefined; } catch { return token ? { token, clientId: "down", scopes: [], extra: { down: true } } : undefined; } // reads must not fail because the database did
     return k ? { token: token!, clientId: k.id, scopes: [], extra: { keyId: k.id, humanCreated: k.humanCreated, contribute: k.contribute } } : undefined;
   },
   { required: false },

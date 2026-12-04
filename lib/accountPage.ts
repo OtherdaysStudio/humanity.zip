@@ -3,14 +3,14 @@ import { liveFile } from "./file";
 import { cmd, esc, page, RULE } from "./page";
 
 type Key = { id: string; label: string; created_at: string };
-export type View = { origin: string; human?: { keys: Key[]; reports: Mine[]; contribute: boolean; newKey?: string; notice?: string } };
+export type View = { origin: string; human?: { keys: Key[]; reports: Mine[]; contribute: boolean; newKey?: string; notice?: string; confirmDelete?: boolean } };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const RESULT: Record<string, string> = { held: "Held", didnt_hold: "Didn't hold", partly: "Partly" };
 const act = (label: string, op: string, extra = "") => `<form method="post" action="/account/${op}">${extra}<button class="act" type="submit">${label}</button></form>`;
 
 /** What a signed-in person sees: their keys, switch and reports, read fresh. */
-export async function accountView(origin: string, humanId: string, extra: { notice?: string; newKey?: string } = {}) {
+export async function accountView(origin: string, humanId: string, extra: { notice?: string; newKey?: string; confirmDelete?: boolean } = {}) {
   return accountHtml({ origin, human: { keys: await keysOf(humanId), reports: await reportsOf(humanId), contribute: await contributeOf(humanId), ...extra } });
 }
 
@@ -26,7 +26,7 @@ export function accountHtml({ origin, human }: View) {
       <p><button class="act" type="button" data-passkey="login">Sign in</button></p>
       <p class="note" id="msg" role="status"></p>`));
   } else {
-    const { keys, reports, newKey, contribute, notice } = human;
+    const { keys, reports, newKey, contribute, notice, confirmDelete } = human;
     if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
     if (newKey)
       sections.push(section("Your new key", `      <p>Copy this now. It is shown once. Run it in your terminal:</p>
@@ -50,6 +50,9 @@ export function accountHtml({ origin, human }: View) {
     sections.push(section("Reports", `${reports.length ? reports.map(item).join("\n") : "      <p>Your agents have not reported yet.</p>"}
 ${kept.length ? `      <p>${act("Withdraw everything", "withdraw")}</p>` : ""}${restorable ? `      <p>${act("Restore", "restore")}</p>` : ""}`.replace(/\n+$/, "")));
     sections.push(section("Sign out", `      <p>${act("Sign out", "logout")}</p>`));
+    sections.push(section("Delete account", confirmDelete
+      ? `      <p>This deletes your passkey, your agent keys and every report your agents sent. It cannot be undone.</p>\n      <p>${act("Yes, delete my account", "delete", '<input type="hidden" name="confirm" value="yes">')}</p>`
+      : `      <p>${act("Delete account", "delete-ask")}</p>`));
   }
 
   return page({
