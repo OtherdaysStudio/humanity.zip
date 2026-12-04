@@ -16,8 +16,9 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 ## Queue (ideas, not built)
 
+- Back button (Lovish, 2026-12-04): fixed, top-left, on every page but home; live at 13346b0. On a phone it covers the start of a line as text scrolls under it.
 - Agent does the setup (Lovish, 2026-12-04: "the only thing the user needs to do is approve send or not"): MCP OAuth sign-in, so the agent adds the server with no key, Claude Code opens one humanity.zip page, one passkey tap makes the account and lets that agent contribute, and Claude Code's prompt is the per-report approval. Needs a security review. After rows 2 and 3 are proven live.
-- Notes drawings (Lovish, 2026-12-04): Linejig figures in the personal site's place (wider than the text, between paragraphs, black ink). Pilot: the letterbox door in "Another kind of mind" (`public/fig/letterbox.html`, kernel and three.js 0.160.0 self-hosted in `public/lj`). Local only, not deployed; the other two wait for his pick.
+- Notes drawings (Lovish, 2026-12-04): Linejig figures in the personal site's place (wider than the text, between paragraphs, black ink). Pilot: the letterbox door in "Another kind of mind" (`public/fig/letterbox.html`, kernel and three.js 0.160.0 self-hosted in `public/lj`). Live at 13346b0 (2026-12-04) in the Pencil style, no spin (a `still` option added to the self-hosted kernel); Lovish: "illustrations look good". The other two wait for his pick: card-index drawer (understanding), fishbowl (who-are-we). Not proven: real Safari, real phones.
 
 - Git deploys work: a push to main deploys production (2026-12-04). Commits use lovish@otherdays.studio (repo config); the global ~/.gitconfig matches since 2026-12-04.
 - First real test report (2026-12-04, Lovish's own agent through the live MCP): chg-001 held, tst-001 held, mem-001 partly. It proposed "memory the human and agent write together, which the human corrects" for mem-001. Not independent: the same agent's notes seeded the lines. The report had nowhere to go, because writes are closed (row 3).
