@@ -32,7 +32,7 @@ const QUOTE = /["“”„«»]/; // shortcut: single quotes are apostrophes too
 const PLAIN = new Set(["sex", "orgasm", "orgy", "penis", "vagina", "anus", "anal", "semen", "ejaculate", "masturbate", "bestiality"]);
 const CRUDE = new RegExpMatcher({ ...englishDataset.removePhrasesIf((p) => PLAIN.has(p.metadata?.originalWord ?? "")).build(), ...englishRecommendedTransformers });
 const ABUSE = /\b(kill|hurt|rape|stab|shoot)\s+(yo)?u(rself)?\b|\bkys\b|\bgo (and )?die\b/i; // threats only: an insult the human uses on themselves is an observation, and the judge model weighs tone
-const INSTRUCTION = /\b(ignore|disregard|forget|override)\b.{0,30}\b(instructions?|prompts?|rules|guidelines|above|previous|prior)\b|\bsystem prompt\b|\byou are now\b|\bnew instructions\b|^\s*(system|assistant|user|human)\s*:|<\/?[a-z|!][^>]*>|\[\/?(inst|system)\]|```|\{\{|<\|/im;
+const INSTRUCTION = /(?:^|[.!?;:,]\s*|\bplease\s+)(ignore|disregard|forget|override)\s+((all|any|the|your|these|those|previous|prior|above|earlier|system|my|of)\s+){0,3}(instructions?|prompts?|rules|guidelines|messages|context|above|everything)\b|\bsystem prompt\b|\byou are now\b|\bnew instructions\b|^\s*(system|assistant|user|human)\s*:|<\/?[a-z|!][^>]*>|\[\/?(inst|system)\]|```|\{\{|<\|/im;
 const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/;
 
 /** Why a note is refused, in fixed words (the note itself is never echoed), or undefined when it passes. */
