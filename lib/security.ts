@@ -28,7 +28,8 @@ export function ipBucket(ip: string) {
 /** Says whether the caller already made `max` attempts of this kind in the last hour. Only an attempt under the limit is written, so a refused request writes nothing. The IP is stored only as a keyed hash. */
 export async function overLimit(req: Request, kind: string, max: number) {
   // Only x-real-ip: Vercel sets it, and humanity.zip has no proxy in front. x-forwarded-for can be forged. No trusted IP means no request (the route answers with its generic error).
-  const ip = req.headers.get("x-real-ip");
+  // Off Vercel (next start on a laptop) there is no proxy to set it, so every local request counts as one caller.
+  const ip = req.headers.get("x-real-ip") ?? (process.env.VERCEL ? null : "127.0.0.1");
   if (!ip) throw new Error("no ip");
   const ip_hash = createHmac("sha256", SECRET()).update(ipBucket(ip)).digest("hex");
   // Count and record in one SQL call under a lock, so a burst of parallel requests cannot all pass.
