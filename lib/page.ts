@@ -43,7 +43,7 @@ export const RULE = `<svg class="rule" viewBox="0 0 200 10" aria-hidden="true"><
 
 /** A page index, as the personal site's contents rows: a title, dot leaders, and what it is. */
 export const rows = (items: [href: string, title: string, end: string][]) => `      <div class="rows">
-${items.map(([href, title, end]) => `        <a class="row" href="${href}"><span class="head"><span>${esc(title)}</span><span class="dots" aria-hidden="true"></span><span class="end"><span>${esc(end)}</span></span></span></a>`).join("\n")}
+${items.map(([href, title, end]) => `        <a class="row" href="${href}"><span class="head"><span>${esc(title)}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">${esc(end)}</span></span></span></a>`).join("\n")}
       </div>`;
 
 /** The files an agent reads. */

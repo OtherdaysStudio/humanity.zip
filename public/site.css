@@ -77,7 +77,9 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .row.inked .dots::after, .row:hover .dots::after, .row:focus-visible .dots::after { width: 100%; opacity: 1; transition: width .22s steps(var(--n, 30), end), opacity 0s; }
 .row .end { position: relative; flex-shrink: 0; width: calc(var(--fs) * 4.39858); text-align: right; color: var(--ink2); } /* a fixed box in page units, so its left edge sits on a column line at any type size (the pitch is .5 of --fs) */
 .row .end > span { background: var(--page); padding-left: .35em; } /* the leaders run under the box and stop at the word */
-.row:is(:hover, :focus-visible) .end > span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* the end word takes the pen line, drawn in when the row is hovered, and kept once inked like the leaders */
+.row .end .pen { left: .35em; width: calc(100% - .35em); }
+.row:is(.inked, :hover, :focus-visible) .end .pen { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .42s cubic-bezier(.6, .05, .3, 1), opacity 0s; }
 
 /* A command: Lovish's well (2026-12-04 mock, "Contribute to Humanity"). A flat grey fill, the command in the text face,
    and "copy" inside it on the right. The command wraps anywhere, so the whole address shows at every width. */
