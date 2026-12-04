@@ -1,0 +1,57 @@
+/* humanity.zip: shared by every page. Figma UO16aUxbZB5KQEeit5W7pp: one 554.349 px column of IM Fell DW Pica, 307 px from the top.
+   Every size is in em of the frame's 36 px type (frame px / 36), so the column scales as one piece and lines break where the frame breaks them.
+   Lovish, 2026-12-04: 24 px type with a little more leading than the frame's 36/45. */
+:root {
+  --page: #FFFFFF; --ink: #000000; --line: #E5E5E5; --hl: #FFE45C; --hl-coat: #F2A800;
+  --fs: min(24px, calc((100vw - 48px) * .064941)); /* .064941 = 36 / 554.349 */
+  --lh: 1.35;
+  /* A book page, so the grid is the type's own unit: a line every half em (18 frame px), 31 columns of 14.349 with 3.651 gutters.
+     The frames' indents all sit on it: the lists hang at 1.5em and 2.5em. */
+  --grid-cols: 31; --grid-gutter: calc(var(--fs) * .101417); --grid-margin: 24px; --grid-max: calc(var(--fs) * 15.39858);
+  color-scheme: light;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scrollbar-gutter: stable; background: var(--page); }
+body { transition: opacity .35s ease-out; }
+html.hold body { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+body { background: var(--page); color: var(--ink); font-family: "IM Fell DW Pica", ui-serif, Georgia, serif; -webkit-font-smoothing: antialiased; }
+
+article { position: relative; isolation: isolate; width: var(--grid-max); margin: 0 auto; font-size: var(--fs); line-height: var(--lh); padding: 8.52667em 0; }
+h1, h2 { font: inherit; text-wrap: balance; }
+em { font-style: italic; } /* slop-lint-disable-line web-bar: Lovish 2026-12-04, only "humanity" and "intelligence" are ever italic */
+/* The frame's ornament: a fleuron, a rule, the fleuron mirrored. .flip turns it upside down, as the frame does above a passage. */
+.orn { display: block; width: 15.39858em; height: 1.04em; overflow: visible; }
+
+/* From the personal site. Ink behaves: it draws, presses and spreads. Paper slides. Nothing glows, scales or bounces. */
+::selection { background: var(--line); } /* a pencil mark, not the system blue */
+
+/* Underlines, as on the personal site (Lovish, 2026-12-04: "same as the personal website where they come in on hover").
+   No underline at rest. On hover a pen draws one in: each phrase gets its own slightly uneven stroke (made by penLines()),
+   drawn at a hand's pace, slow to land, quick through the middle, slow to lift. */
+.u { position: relative; white-space: nowrap; } /* one stroke per phrase, so a phrase never splits across lines */
+.pen { position: absolute; left: 0; bottom: -.5px; width: 100%; height: 6px; overflow: visible; pointer-events: none; filter: url(#ink);
+  fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0;
+  transition: opacity .25s, stroke-dashoffset 0s .25s; }
+/* Ink stays: once a pen has drawn a mark, it stays on the page (the script adds .inked on the first hover). */
+.u.inked > .pen, .u:hover > .pen { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .42s cubic-bezier(.6, .05, .3, 1), opacity 0s; }
+@media (prefers-reduced-motion: reduce) { .pen, .u:hover > .pen { transition: none; } }
+
+/* Highlighter: in paragraphs the selection itself is clear, because the yellow mark is drawn live under the drag.
+   Marks sit behind the text, roughened and streaked by the #marker filter, and stay (the script keeps them). */
+html.penned article :is(p, li)::selection, html.penned article :is(p, li) *::selection { background: transparent; }
+.marks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none; }
+.marks g { fill: var(--hl); filter: url(#marker); }
+.marks .ink { mix-blend-mode: darken; } /* a stroke never lifts ink already down: only a coat changes it, and only darker */
+.marks .coat { fill: var(--hl-coat); mix-blend-mode: multiply; } /* a deeper ink, as a second coat soaks in */
+/* Wet to dry: a new coat goes down at 40% of its dry depth straight away, then dries to the full colour.
+   As it dries the ink bleeds a little into the paper: its edge spreads by a fraction of a pixel and stays. */
+.marks .ink { stroke: var(--hl); stroke-width: 1.4px; }
+.marks .coat { stroke: var(--hl-coat); stroke-width: 1.4px; opacity: var(--o); } /* --o: this coat's strength, 30% less for each coat under it */
+.marks .coat.fresh { opacity: calc(var(--o) * 2 / 5); stroke-width: 0; }
+.marks .ink.fresh { stroke-width: 0; }
+.marks .coat.wet { animation: dry 1.8s cubic-bezier(.3, .1, .3, 1) both, bleed 1.8s ease-out both; }
+.marks .ink.wet { animation: bleed 1.8s ease-out both; }
+@keyframes dry { from { opacity: calc(var(--o) * 2 / 5); } }
+@keyframes bleed { from { stroke-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .marks .wet { animation: none; } }

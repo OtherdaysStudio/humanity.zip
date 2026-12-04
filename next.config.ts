@@ -10,6 +10,8 @@ const config: NextConfig = {
   outputFileTracingRoot: import.meta.dirname,
   // Route handlers read content/*.md at runtime; ship those files with every function.
   outputFileTracingIncludes: { "/*": ["./content/**"] },
+  // The home page is Lovish's design as a static file (public/index.html), served byte for byte.
+  rewrites: async () => [{ source: "/", destination: "/index.html" }],
 };
 
 export default config;

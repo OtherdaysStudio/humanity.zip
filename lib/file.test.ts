@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { corpusHtml } from "./corpus";
 import { liveFile, loadResponse, validate } from "./file";
 
 describe("the live file", () => {
@@ -14,6 +15,16 @@ describe("the live file", () => {
     expect(r.test_requests.length).toBe(Math.min(3, ids.length));
     expect(new Set(r.test_requests).size).toBe(r.test_requests.length);
     for (const id of r.test_requests) expect(ids).toContain(id);
+  });
+});
+
+describe("the corpus page", () => {
+  it("shows every live line once, numbered on from section to section", () => {
+    const html = corpusHtml("2026-12-04T09:55:44+01:00");
+    const lines = liveFile().parsed.sections.flatMap((s) => s.lines);
+    for (const l of lines) expect(html.split(`<li id="${l.id}">`).length).toBe(2);
+    expect(html).toContain(`start="${lines.length}"`);
+    expect(html).toContain("26 - 12 - 04");
   });
 });
 
