@@ -11,6 +11,8 @@ const ok = <T>(r: { data: T; error: { message: string } | null }): T => {
 };
 
 export const SESSION = "hz_session", CHALLENGE = "hz_challenge";
+/** "This device has an account": set when a passkey is made or used here, kept on sign-out, cleared on delete. A browser never says whether a person has a passkey for a site, so this mark is the only way to warn before a second account. */
+export const KNOWN = "hz_known";
 export const RESTORE_DAYS = 30;
 
 export const cookie = (req: Request, name: string) =>

@@ -18,7 +18,17 @@ async function go(kind) {
   }
 }
 
+// This device already made or used an account: say so before a second one is made, and offer the way past it.
+function known() {
+  msg.textContent = 'This device already has an account. Sign in instead. ';
+  const again = Object.assign(document.createElement('button'), { type: 'button', className: 'act', textContent: 'Make a new one anyway' });
+  again.dataset.passkey = 'register'; again.dataset.force = '';
+  msg.append(again);
+}
+
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-passkey]');
-  if (b) go(b.dataset.passkey);
+  if (!b) return;
+  if ('known' in b.dataset && !('force' in b.dataset)) return known();
+  go(b.dataset.passkey);
 });

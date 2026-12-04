@@ -1,6 +1,6 @@
 import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from "@simplewebauthn/server";
 import { z } from "zod";
-import { addHuman, allKeyIds, deleteAccount, bumpCounter, CHALLENGE, cookie, endSession, humanOf, newChallenge, newKey, passkey, revokeKey, SESSION, setContribute, setCookie, setWithdrawn, startSession, takeChallenge } from "@/lib/accounts";
+import { addHuman, allKeyIds, deleteAccount, bumpCounter, CHALLENGE, cookie, KNOWN, endSession, humanOf, newChallenge, newKey, passkey, revokeKey, SESSION, setContribute, setCookie, setWithdrawn, startSession, takeChallenge } from "@/lib/accounts";
 import { accountView } from "@/lib/accountPage";
 import { CLOSED, htmlResponse, originOf, overLimit, writesOpen } from "@/lib/security";
 
@@ -53,7 +53,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
       if (!v.verified) return fail("The passkey could not be checked.");
       const { credential } = v.registrationInfo;
       await addHuman(c.human_id, { id: credential.id, public_key: b64(credential.publicKey), counter: credential.counter, transports: credential.transports });
-      return json({ ok: true }, setCookie(SESSION, await startSession(c.human_id), 30 * 86400, secure));
+      return json({ ok: true }, setCookie(SESSION, await startSession(c.human_id), 30 * 86400, secure), setCookie(KNOWN, "1", 365 * 86400, secure));
     }
     if (op === "login-options") {
       if (await overLimit(req, "login", 30)) return fail("Too many tries. Wait an hour.");
@@ -71,7 +71,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
       });
       if (!v.verified) return fail("The passkey could not be checked.");
       await bumpCounter(pk.id, v.authenticationInfo.newCounter);
-      return json({ ok: true }, setCookie(SESSION, await startSession(pk.human_id), 30 * 86400, secure));
+      return json({ ok: true }, setCookie(SESSION, await startSession(pk.human_id), 30 * 86400, secure), setCookie(KNOWN, "1", 365 * 86400, secure));
     }
 
     // The rest are forms from the signed-in page.
@@ -105,7 +105,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ op: string }> 
     if (op === "delete") {
       if ((await req.formData()).get("confirm") !== "yes") return back();
       await deleteAccount(human);
-      return back(setCookie(SESSION, "", 0, secure));
+      return back(setCookie(SESSION, "", 0, secure), setCookie(KNOWN, "", 0, secure));
     }
   } catch {
     console.error("account route failed", op); // never the error: it can hold row text

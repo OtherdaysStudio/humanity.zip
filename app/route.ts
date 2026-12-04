@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   const vars: Record<string, string> = {
     contributors: contributors(await contributorCount()),
     install: claudeSteps(new URL(req.url).origin),
-    humans: rows([["corpus", "The living document", `v${liveFile().parsed.version} Seed`], ["connect", "Contribute", "Install MCP"]]), // the essay's own words: "What follows is a living document"
+    humans: rows([["corpus", "The living document", `v${liveFile().parsed.version} Seed`], ["connect", "Read humanity.zip", "Install MCP"], ["account", "Contribute to humanity.zip", "Passkey"]]), // the essay's own words: "What follows is a living document"
     agents: rows(AGENT_FILES),
     rule: RULE,
   };

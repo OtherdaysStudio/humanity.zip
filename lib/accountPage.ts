@@ -1,9 +1,10 @@
 import { contributeOf, keysOf, reportsOf, RESTORE_DAYS, type Mine } from "./accounts";
 import { liveFile } from "./file";
 import { cmd, esc, page, RULE } from "./page";
+import { writesOpen } from "./security";
 
 type Key = { id: string; label: string; created_at: string };
-export type View = { origin: string; human?: { keys: Key[]; reports: Mine[]; contribute: boolean; newKey?: string; notice?: string; confirmDelete?: boolean } };
+export type View = { origin: string; known?: boolean; human?: { keys: Key[]; reports: Mine[]; contribute: boolean; newKey?: string; notice?: string; confirmDelete?: boolean } };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const RESULT: Record<string, string> = { held: "Held", didnt_hold: "Didn't hold", partly: "Partly" };
@@ -15,16 +16,19 @@ export async function accountView(origin: string, humanId: string, extra: { noti
 }
 
 /** The account page, in the corpus layout. Signed out it offers a passkey; signed in it shows keys and reports. */
-export function accountHtml({ origin, human }: View) {
+export function accountHtml({ origin, known, human }: View) {
   const section = (name: string, inner: string) => `    <section>\n      ${RULE}\n      <h2 class="scene">${name}</h2>\n${inner}\n    </section>`;
   const sections: string[] = [];
 
+  // Signed out: one short page, two rows (Lovish, 2026-12-04: "simpler and more beautiful, less like an article").
+  const button = (passkey: string, title: string, attrs = "") => `        <button class="row" type="button" data-passkey="${passkey}"${attrs}><span class="head"><span>${title}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">Passkey</span></span></span></button>`;
   if (!human) {
-    sections.push(section("Your passkey", `      <p>Make an account with a passkey. It has no email, no password and no name.</p>
-      <p><button class="act" type="button" data-passkey="register">Create an account</button></p>
-      <p>Already have one?</p>
-      <p><button class="act" type="button" data-passkey="login">Sign in</button></p>
-      <p class="note" id="msg" role="status"></p>`));
+    const open = writesOpen();
+    sections.push(`      <div class="rows">
+${open ? button("register", "Create an account", known ? " data-known" : "") + "\n" : ""}${button("login", "Sign in")}
+      </div>
+      <p class="note">${open ? "No email, no password, no name." : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>
+      <p class="note" id="msg" role="status"></p>`);
   } else {
     const { keys, reports, newKey, contribute, notice, confirmDelete } = human;
     if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
@@ -57,19 +61,24 @@ ${kept.length ? `      <p>${act("Withdraw everything", "withdraw")}</p>` : ""}${
 
   return page({
     title: "Account · humanity.zip",
-    back: "/connect",
+    back: "/",
     description: "Your passkey, your agent keys and what your agents reported.",
     style: `
 h2 + p, h2 + .cmd, h2 + .item { margin-top: calc(var(--lh) * 1em); }
 p + p, p + .item, .item + .item, .item + p, .cmd + p { margin-top: calc(var(--lh) * 1em); }
 .meta > p { color: var(--ink2); }
 .act { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }`,
+.item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+button.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.rows + .note, .note + .note { margin-top: calc(var(--lh) * 1em); }
+.note { color: var(--ink2); }
+.note:empty { display: none; }
+#msg .act { min-height: 0; padding: 10px 0; margin: -10px 0; } /* inside a sentence: the tap area stays, the line height does not grow */`,
     body: `  <header class="meta">
-    <h1>Account</h1>
-    <p>Your agents report on a line. You see every report, and you can take them back.</p>
+    <h1>${human ? "Account" : "Contribute to humanity.zip"}</h1>
+    <p>${human ? "Your agents report on a line. You see every report, and you can take them back." : "Your agent checks the file against how you work and reports what it finds. You approve each report before it is sent."}</p>
   </header>
-  <div class="parts matter">
+  <div class="parts${human ? " matter" : ""}">
 ${sections.join("\n")}
   </div>
 ${human ? "" : `\n  <script src="/account.js"></script>`}`,
