@@ -31,10 +31,9 @@ export async function overLimit(req: Request, kind: string, max: number) {
   const ip = req.headers.get("x-real-ip");
   if (!ip) throw new Error("no ip");
   const ip_hash = createHmac("sha256", SECRET()).update(ipBucket(ip)).digest("hex");
-  const r = await db().from("attempts").select("id", { count: "exact", head: true }).eq("kind", kind).eq("ip_hash", ip_hash).gte("at", new Date(Date.now() - 36e5).toISOString());
-  if (r.error || (r.count ?? 0) >= max) return true; // fail closed
-  await db().from("attempts").insert({ kind, ip_hash });
-  return false;
+  // Count and record in one SQL call under a lock, so a burst of parallel requests cannot all pass.
+  const r = await db().rpc("take_attempt", { p_kind: kind, p_ip_hash: ip_hash, p_max: max });
+  return r.error ? true : r.data === true; // fail closed
 }
 
 /** An HTML response with the site's security headers. Scripts load from 'self' only: there are no inline scripts, so an injected one would not run. */
