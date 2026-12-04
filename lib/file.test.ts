@@ -23,7 +23,12 @@ describe("the corpus page", () => {
     const html = corpusHtml("2026-12-04T09:55:44+01:00");
     const lines = liveFile().parsed.sections.flatMap((s) => s.lines);
     for (const l of lines) expect(html.split(`<li id="${l.id}">`).length).toBe(2);
-    expect(html).toContain(`start="${lines.length}"`);
+    // each list goes on from the one before: its start is one past every line above it
+    let above = 0;
+    for (const sec of liveFile().parsed.sections.filter((x) => x.lines.length)) {
+      if (above) expect(html).toContain(`start="${above + 1}"`);
+      above += sec.lines.length;
+    }
     expect(html).toContain("26 - 12 - 04");
   });
 });

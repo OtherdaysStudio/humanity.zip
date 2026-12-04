@@ -16,7 +16,7 @@ export function corpusHtml(changed = process.env.FILE_CHANGED ?? "") {
       const start = n + 1;
       n += s.lines.length;
       const ol = s.lines.length
-        ? `\n      <ol${n >= 10 ? ' class="wide"' : ""}${start > 1 ? ` start="${start}"` : ""}>\n${s.lines.map((l) => `        <li id="${l.id}">${esc(l.text)}</li>`).join("\n")}\n      </ol>`
+        ? `\n      <ol${n >= 100 ? ' class="wider"' : n >= 10 ? ' class="wide"' : ""}${start > 1 ? ` start="${start}"` : ""}>\n${s.lines.map((l) => `        <li id="${l.id}">${esc(l.text)}</li>`).join("\n")}\n      </ol>`
         : "";
       return `    <section>\n      <h2 class="scene">${esc(s.name)}</h2>${s.notes.map((t) => `\n      <p>${esc(t)}</p>`).join("")}${ol}\n    </section>`;
     });
@@ -32,8 +32,9 @@ export function corpusHtml(changed = process.env.FILE_CHANGED ?? "") {
 ol { list-style: decimal outside; }
 li { margin-left: 1.5em; }
 .wide li { margin-left: 2.5em; } /* a list that reaches "10." hangs its numbers deeper: 90 px, which breaks every line where the frame does */
+.wider li { margin-left: 3em; } /* and one that reaches "100." deeper again, on the .5em grid */
 .parts > section + section > .scene { margin-top: calc(var(--lh) * 2em); }
-li + li, h2 + ol, h2 + p, p + ol { margin-top: calc(var(--lh) * 1em); }
+li + li, h2 + ol, h2 + p, p + ol, p + p { margin-top: calc(var(--lh) * 1em); }
 .meta > p { color: var(--ink2); } /* the date and the count sit back, as the personal site's dates do */`,
     body: `  <header class="meta">
     <h1>v${esc(parsed.version)} Seed</h1>${date}
