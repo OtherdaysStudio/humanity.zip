@@ -2,7 +2,7 @@
 // the ink and marker filters, the pen underlines, the highlighter, their wear, the R wipe and the source on copy. No dark mode.
 const root = document.documentElement;
 document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<filter id="ink" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB">
+<filter id="ink" filterUnits="userSpaceOnUse" x="-8" y="-8" width="4000" height="24" color-interpolation-filters="sRGB"><!-- a region in px: Safari clips a % region to the near-flat stroke and hides it -->
   <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="grain"/>
   <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
   <feGaussianBlur in="rough" stdDeviation=".28" result="soft"/>
