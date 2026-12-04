@@ -121,7 +121,10 @@ article a:active { top: .5px; text-shadow: .3px 0 currentColor; transition-durat
 @view-transition { navigation: auto; }
 @property --x { syntax: "<length>"; inherits: true; initial-value: 0px; }
 :root[data-turn] body { transition: none; } /* the arriving page is shown at once, under the turn */
-:root[data-turn]::view-transition-old(root), :root[data-turn]::view-transition-new(root) { animation: none; }
+/* No cross-fade blend: some engines keep plus-lighter after animation: none, and two opaque pages added together are pure white */
+:root[data-turn]::view-transition-old(root), :root[data-turn]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* Going forward, the fold starts at the right edge before the clock runs, so no frame shows the old page clipped away */
+:root[data-turn="fwd"] { --x: 100vw; }
 :root[data-turn="fwd"]::view-transition-old(root) { z-index: 1; clip-path: inset(0 calc(100vw - var(--x)) 0 0); }
 :root[data-turn="back"]::view-transition-new(root) { clip-path: inset(0 calc(100vw - var(--x)) 0 0); }
 ::view-transition-group(turn), ::view-transition-new(turn), ::view-transition-old(turn) { animation: none; }
