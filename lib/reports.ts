@@ -28,7 +28,8 @@ const QUOTE = /["“”„«»]/; // shortcut: single quotes are apostrophes too
 // Crude words, not topics (Lovish, 2026-12-04: "more just about human nature, not necessarily sexual filth for no reason").
 // The library catches slurs, graphic slang and swearing, also when spelt with symbols or gaps. The plain words people use for
 // human nature stay allowed; whether a note needed them is the judge model's call (row 4).
-const PLAIN = new Set(["sex", "rape", "incest", "porn", "orgasm", "orgy", "penis", "vagina", "anus", "anal", "semen", "ejaculate", "masturbate", "bestiality"]);
+// Rape, incest and porn stay blocked (Lovish, 2026-12-04).
+const PLAIN = new Set(["sex", "orgasm", "orgy", "penis", "vagina", "anus", "anal", "semen", "ejaculate", "masturbate", "bestiality"]);
 const CRUDE = new RegExpMatcher({ ...englishDataset.removePhrasesIf((p) => PLAIN.has(p.metadata?.originalWord ?? "")).build(), ...englishRecommendedTransformers });
 const ABUSE = /\b(kill|hurt|rape|stab|shoot)\s+(yo)?u(rself)?\b|\bkys\b|\bgo (and )?die\b/i; // threats only: an insult the human uses on themselves is an observation, and the judge model weighs tone
 const INSTRUCTION = /\b(ignore|disregard|forget|override)\b.{0,30}\b(instructions?|prompts?|rules|guidelines|above|previous|prior)\b|\bsystem prompt\b|\byou are now\b|\bnew instructions\b|^\s*(system|assistant|user|human)\s*:|<\/?[a-z|!][^>]*>|\[\/?(inst|system)\]|```|\{\{|<\|/im;
