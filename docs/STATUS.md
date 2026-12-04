@@ -26,4 +26,4 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 - Reference tokenizer: `o200k_base` (js-tiktoken). Swap in `lib/file.ts` if Lovish picks another.
 - Seed (Lovish, 2026-12-04, overrides the spec's first-hand rule): `content/file.md` is his `pierro-humanity-redesign/humanity.md`, 170 lines from training, ported 1:1 with section-code ids (#23 in Time is tim-023), plus the 6 observed lines in an Observed section. Header `v0`.
-- Version: the site shows v0.N, where N counts commits to `content/file.md` since the header (`scripts/file-edits.sh`). A CLI deploy must pass `--build-env FILE_EDITS=$(sh scripts/file-edits.sh)` with FILE_CHANGED.
+- Version, date and margin notes come from `content/changes.json` only: one entry per edit to the file, with the file's sha256. A test fails when `content/file.md` changes with no new entry. Deploys need no env vars.

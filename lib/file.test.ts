@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { corpusHtml } from "./corpus";
-import { liveFile, loadResponse, validate } from "./file";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { changeLog, liveFile, loadResponse, parse, sha256, validate } from "./file";
 
 describe("the live file", () => {
   it("passes every form rule (budget, ids, 1 to 3 sentences, no links or markup)", () => {
@@ -18,9 +20,17 @@ describe("the live file", () => {
   });
 });
 
+describe("the change log", () => {
+  it("has an entry for the file as it is now, so no edit goes unversioned", () => {
+    const log = changeLog(), md = readFileSync(join(process.cwd(), "content", "file.md"), "utf8");
+    expect(log.at(-1)!.sha, "content/file.md changed with no entry in content/changes.json").toBe(sha256(md));
+    log.forEach((e, i) => expect(e.version).toBe(`${parse(md).version}.${i}`)); // v0.0, v0.1, ... with no gaps
+  });
+});
+
 describe("the corpus page", () => {
   it("shows every live line once, numbered on from section to section", () => {
-    const html = corpusHtml("2026-12-04T09:55:44+01:00");
+    const html = corpusHtml();
     const lines = liveFile().parsed.sections.flatMap((s) => s.lines);
     for (const l of lines) expect(html.split(`<li id="${l.id}">`).length).toBe(2);
     // each list goes on from the one before: its start is one past every line above it

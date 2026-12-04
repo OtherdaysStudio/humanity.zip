@@ -72,11 +72,26 @@ export function validate(md: string): string[] {
   return errs;
 }
 
+export type Change = { target: string; kind: string; was?: string };
+export type Entry = { version: string; date: string; sha: string; changes: Change[] };
+
+/** content/changes.json: one entry per edit to the file, newest last. It is the only source of the version, the date and the margin notes. */
+export const changeLog = (): Entry[] => JSON.parse(read("changes.json"));
+
+export const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+/** The newest change to each line id or section name, for its margin note. */
+export function lastChanges() {
+  const out = new Map<string, Change & { version: string }>();
+  for (const e of changeLog()) for (const c of e.changes) out.set(c.target, { ...c, version: e.version });
+  return out;
+}
+
 export function liveFile() {
-  const md = read("file.md"), parsed = parse(md);
-  // The header holds the major version; every edit since adds one to the minor (scripts/file-edits.sh, set at build).
-  if (process.env.FILE_EDITS) parsed.version += "." + process.env.FILE_EDITS;
-  return { md, parsed, tokens: countTokens(md) };
+  const md = read("file.md"), parsed = parse(md), last = changeLog().at(-1)!;
+  // The header holds the major version (v0); the log's newest entry holds the full one (0.1).
+  parsed.version = last.version;
+  return { md, parsed, tokens: countTokens(md), date: last.date };
 }
 
 export function guidelines() {

@@ -1,0 +1,16 @@
+[
+  {
+    "version": "0.0",
+    "date": "2026-12-04",
+    "sha": "ee9e7c2ca15b653f115cde23ab4354622401e32d60637a667f14163a3ebcb62e",
+    "changes": []
+  },
+  {
+    "version": "0.1",
+    "date": "2026-12-04",
+    "sha": "9a72db47daac0315123ba10a0f7a96ed5842663f5564d63ca0ca0f347135f5af",
+    "changes": [
+      { "target": "Observer bias", "kind": "Shortened", "was": "The Observed section holds six lines that one agent drew from its memory notes about one human, in English." }
+    ]
+  }
+]

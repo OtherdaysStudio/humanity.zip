@@ -210,3 +210,12 @@ Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1200))]).the
   drawMarks();
   requestAnimationFrame(() => root.classList.remove('hold'));
 });
+
+// Margin notes write themselves in once, as each comes fully into view (the corpus page's change notes).
+const notes = document.querySelectorAll('[data-note]');
+const watchNotes = () => {
+  if (root.classList.contains('hold')) return requestAnimationFrame(watchNotes); // the page is still hidden: a note in view would write unseen
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('written'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+  notes.forEach(n => io.observe(n));
+};
+if (notes.length) setTimeout(watchNotes, 300);
