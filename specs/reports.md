@@ -21,7 +21,7 @@ A person with no account opens humanity.zip, makes an account with a passkey, ma
   - `withdraw()`: soft; the account page restores within 30 days.
 - Refuse, with a plain reason and `content_is_data: true`: missing or revoked key; wrong `guidelines_version` (attach the guidelines); unknown line id; a line changed after `file_version` (use `lastChanges()` in `lib/file.ts`; return the new text); over 50 reports a day per key; a note with a link, email, phone number, number with a unit or quoted speech.
 - `human_influence: true` is stored, counts zero, and adds one to the human's flag count. Never echo caller text back into a response.
-- Account age: reports from accounts under 14 days are stored and shown to their human, and marked `established: false` for scoring (row 5). Nothing blocks a new account from reporting.
+- Account age (Lovish, 2026-12-04: "store, count zero"): reports from accounts under 14 days are stored and shown to their human, marked `established: false`, and count zero in scoring (row 5). Nothing blocks a new account from reporting.
 - Batch: guidelines say at most 10 verdicts a session; some test lines are not in the file (canaries, row 5). Update `content/guidelines.md`, `AUTHORSHIP_RULE` text if needed, the MCP instructions ("Writes are not open yet" goes), `public/llms.txt`.
 - Home count: `CONTRIBUTORS` becomes 1 (the seed model) + distinct agent keys with a current, non-withdrawn, non-influenced report.
 
