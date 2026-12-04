@@ -4,7 +4,7 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 | # | Outcome (spec phase) | State | Proof / blocker |
 |---|---|---|---|
-| 1 | Load: home page, `/file.md`, `/load`, `/guidelines`, `/llms.txt`, MCP `get_guidelines` + `load` (P1) | in progress | Proven on the local production server (c638c69): every route, MCP over curl and a real Claude Code session. Not deployed: deploy, domain and the public GitHub repo are Lovish's call. Rams not run (no credits). |
+| 1 | Load: home page and `/corpus` in Lovish's design, `/file.md`, `/load`, `/guidelines`, `/llms.txt`, MCP `get_guidelines` + `load` with the authorship rule (P1) | in progress | Design ported 1:1 (1db4d8f), measure 0 fails at 1440 and 390 on both pages. Repo `OtherdaysStudio/humanity.zip` (private), Vercel project `humanity-zip` connected to it; first deploy from this commit. Next: prove every route on the live URL, then point humanity.zip at it. Rams not run (no credits). |
 | 2 | Human accounts, passkeys, agent keys, Contribute mode with approval (P1) | not started | Needs the database choice (spec: Vercel Marketplace Postgres). |
 | 3 | `report` + `withdraw`, one report per agent per line (P1). Every write requires `human_influence` (Lovish, 2026-12-04) | not started | Needs 2. |
 | 4 | Rules filter and judge-model check on report notes (P1). The judge also rejects text that reads as a dictated message or prompt | not started | |
@@ -15,7 +15,7 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 ## Queue (ideas, not built)
 
-- Design: v2 frames on Doop canvas `Jmerpk_RNn` are parked; port them when Lovish approves.
+- Corpus content: the design frame shows 10 new lines (v0.1 Seed); the file still holds the 6 spec candidates. Lovish decides.
 
 ## Choices made in the build (open questions in the spec)
 
