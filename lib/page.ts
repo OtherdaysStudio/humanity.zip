@@ -1,7 +1,8 @@
 // The head and body every page shares, from Lovish's design (placeholder/corpus.html).
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function page({ title, description, style, body }: { title: string; description: string; style: string; body: string }) {
+/** Every page but the home page. back: where the fixed back button goes (the page one level up). */
+export function page({ title, description, style, body, back = "/" }: { title: string; description: string; style: string; body: string; back?: string }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -34,6 +35,7 @@ article { padding-top: 8.80444em; } /* the frame's column starts 10 px lower tha
 </style>
 </head>
 <body>
+<a class="back" href="${back}" aria-label="Back"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5"/></svg></a>
 <main>
 <article>
 ${body}

@@ -22,6 +22,7 @@
      HERO: { onHover(id, p), onLeave(id), onClick(id, p), action: 'compose', opened(st, K) },
      turntable: 'swing' | 'full',             // ?mode=turntable: 'swing' is +-35 degrees over 40 s, 'full' one turn in 40 s
      glow: false | 0..1,                      // optional: the style's hero glow off, or scaled (default 1; ?glow=0..1 wins)
+     still: true,                             // humanity.zip addition: no turn, no zoom, no reset; the hero still answers hover and click
      onLive(K), onReplay(K), onState(value, K) (a host's {type: 'state', value} message: a figure's own named state),
    });
 
@@ -639,7 +640,7 @@ function mount(fig, host) {
     const h = hand() && !dragging && e.pointerType === 'mouse' ? hitAt(p) : null;
     if (h !== over) { leave(); if (h !== null) { SIM.dirty = true; HERO.onHover?.(h, p, K); } }
     over = K.hover = h;
-    canvas.style.cursor = !view() ? '' : dragging ? 'grabbing' : h !== null ? 'pointer' : inside(p, objHull ||= hull(prims.filter((q) => q.fill).flatMap((q) => q.fill))) ? 'grab' : '';
+    canvas.style.cursor = !view() ? '' : dragging ? 'grabbing' : h !== null ? 'pointer' : !fig.still && inside(p, objHull ||= hull(prims.filter((q) => q.fill).flatMap((q) => q.fill))) ? 'grab' : '';
   }
   on(canvas, 'pointerdown', (e) => { if (!view()) return; VIEWED = true; if (early() && hitAt(toPlate(e).p) !== null) goLive(); try { canvas.setPointerCapture(e.pointerId); } catch {} ptrs.set(e.pointerId, e);
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: V.z.t }; down = null; }
@@ -650,13 +651,13 @@ function mount(fig, host) {
       zoomAbout(m.fx, m.fy, m.p, pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d); }
     else if (down) { const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (!down.moved && Math.hypot(dx, dy) > 4) { down.moved = dragging = true; leave(); }
-      if (down.moved) { V.az.t = clamp(down.az - dx * 0.3, REST.az - 40, REST.az + 40); V.el.t = clamp(down.el + dy * 0.25, 15, 60); } }
+      if (down.moved && !fig.still) { V.az.t = clamp(down.az - dx * 0.3, REST.az - 40, REST.az + 40); V.el.t = clamp(down.el + dy * 0.25, 15, 60); } }
     hover(e);
   });
   function up(e) {
     if (!ptrs.delete(e.pointerId)) return; if (ptrs.size < 2) pinch = null;
     if (down && !down.moved) { const now = performance.now(), { p } = toPlate(e);
-      if (e.pointerType !== 'mouse' && now - lastTap < 320) reset();
+      if (e.pointerType !== 'mouse' && now - lastTap < 320 && !fig.still) reset();
       else { const id = hand() ? hitAt(p) : null; if (id !== null) heroClick(id, p); }
       lastTap = now; }
     if (down && down.moved) releasedAt = performance.now();
@@ -664,9 +665,9 @@ function mount(fig, host) {
   }
   on(canvas, 'pointerup', up); on(canvas, 'pointercancel', up);
   on(canvas, 'pointerleave', () => { leave(); lastPtr = null; });
-  on(canvas, 'dblclick', () => { if (view()) reset(); });
+  on(canvas, 'dblclick', () => { if (view() && !fig.still) reset(); });
   on(canvas, 'wheel', (e) => {                  // full page: the wheel zooms; embedded, only Ctrl+wheel or a pinch
-    if (!view() || (EMBED && !e.ctrlKey)) return;
+    if (!view() || fig.still || (EMBED && !e.ctrlKey)) return;
     e.preventDefault(); VIEWED = true; const { fx, fy, p } = toPlate(e); zoomAbout(fx, fy, p, V.z.t * Math.exp(-e.deltaY * 0.0015));
   }, { passive: false });
 

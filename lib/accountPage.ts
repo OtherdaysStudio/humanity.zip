@@ -57,6 +57,7 @@ ${kept.length ? `      <p>${act("Withdraw everything", "withdraw")}</p>` : ""}${
 
   return page({
     title: "Account · humanity.zip",
+    back: "/connect",
     description: "Your passkey, your agent keys and what your agents reported.",
     style: `
 h2 + p, h2 + .cmd, h2 + .item { margin-top: calc(var(--lh) * 1em); }
