@@ -6,16 +6,23 @@
 <title>A fish tank, seen from outside</title>
 <!-- "Who are we?": a fish has no word for water, and the reader looks in from outside. A glass tank with gravel, a stone
      and an air stone; the hero is the water's surface. Hover and a ripple spreads from the pointer; click and bubbles rise
-     from the air stone and break the surface. Pencil style, drawn by hand on the page's white. Linejig kernel and
+     from the air stone and break the surface. Outlines in the site's underline ink. Linejig kernel and
      three.js 0.160.0, both MIT, served from /lj. -->
 <script type="importmap">
 { "imports": { "three": "/lj/three.module.min.js", "three/addons/": "/lj/addons/" } }
 </script>
 <link rel="stylesheet" href="/lj/linejig.css">
 <style>
-:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }</style>
+:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }
+#plate canvas { filter: url(#ink); } /* the site's underline ink: the same rough, slightly spread line */</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="grain"/>
+  <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+  <feGaussianBlur in="rough" stdDeviation=".28" result="soft"/>
+  <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 .1 .85 1 1"/></feComponentTransfer>
+</filter></svg>
 <main><div id="plate" role="img" aria-label="A glass fish tank with gravel and a stone. Ripples spread across the water, and bubbles rise to the surface."></div></main>
 <script type="module">
 import { createFigure } from '/lj/linejig.js';
@@ -72,7 +79,6 @@ let ripples = [], lastDrop = -Infinity, bubbleAt = -Infinity;
 const drop = (x, y, t) => { ripples.push({ x: Math.max(-X + 14, Math.min(X - 14, x)), y: Math.max(-Y + 14, Math.min(Y - 14, y)), t0: t }); };
 createFigure({
   id: 'fish-tank', name: 'Fish tank', ASSEMBLY, stack: { travel: 24 }, still: true,
-  style: 'pencil', brand: { color: '#1c1c1c' }, pencil: { paper: 0, boil: false },
   center: [0, 0, 30], release: 900, liveAt: 2600,
   fit: { width: 0.74, height: 0.86, points: () => [
     [-X - 2, -Y - 2, 0], [X + 2, -Y - 2, 0], [-X - 2, Y + 2, 0], [X + 2, Y + 2, 0],

@@ -6,16 +6,23 @@
 <title>A card-catalogue drawer</title>
 <!-- "How intelligence understands humanity": one shared file of numbered lines, each pulled out and tested. A library
      card drawer full of tabbed index cards; the hero is one card. Hover and it rises a little; click and it lifts out to
-     be read, holds, and drops back into its place. Pencil style, drawn by hand on the page's white. Linejig kernel and
+     be read, holds, and drops back into its place. Outlines in the site's underline ink. Linejig kernel and
      three.js 0.160.0, both MIT, served from /lj. -->
 <script type="importmap">
 { "imports": { "three": "/lj/three.module.min.js", "three/addons/": "/lj/addons/" } }
 </script>
 <link rel="stylesheet" href="/lj/linejig.css">
 <style>
-:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }</style>
+:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }
+#plate canvas { filter: url(#ink); } /* the site's underline ink: the same rough, slightly spread line */</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="grain"/>
+  <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+  <feGaussianBlur in="rough" stdDeviation=".28" result="soft"/>
+  <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 .1 .85 1 1"/></feComponentTransfer>
+</filter></svg>
 <main><div id="plate" role="img" aria-label="A card-catalogue drawer full of index cards. One card lifts out and drops back."></div></main>
 <script type="module">
 import { createFigure } from '/lj/linejig.js';
@@ -67,7 +74,6 @@ function model(K, st) {
 let lift, clickAt = -Infinity;
 createFigure({
   id: 'card-drawer', name: 'Card drawer', ASSEMBLY, stack: { travel: 26, inRow: 50 }, still: true,
-  style: 'pencil', brand: { color: '#1c1c1c' }, pencil: { paper: 0, boil: false },
   center: [0, -10, 24], release: 1000, liveAt: 2800,
   fit: { width: 0.78, height: 0.86, points: () => [
     [-W - 4, Y0 - 2, 0], [W + 4, Y0 - 2, 0], [-W - 4, Y1 + 4, 0], [W + 4, Y1 + 4, 0],

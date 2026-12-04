@@ -12,9 +12,16 @@
 </script>
 <link rel="stylesheet" href="/lj/linejig.css">
 <style>
-:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }</style>
+:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }
+#plate canvas { filter: url(#ink); } /* the site's underline ink: the same rough, slightly spread line */</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="grain"/>
+  <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+  <feGaussianBlur in="rough" stdDeviation=".28" result="soft"/>
+  <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 .1 .85 1 1"/></feComponentTransfer>
+</filter></svg>
 <main><div id="plate" role="img" aria-label="A front door with a letterbox. Its flap lifts, and a sheet of paper pushes out through the slot."></div></main>
 <script type="module">
 import { createFigure } from '/lj/linejig.js';
@@ -92,7 +99,6 @@ function model(K, st) {
 let flap, out, clickAt = -Infinity;
 createFigure({
   id: 'letterbox', name: 'Letterbox', ASSEMBLY, stack: { travel: 24 }, still: true,
-  style: 'pencil', brand: { color: '#1c1c1c' }, pencil: { paper: 0, boil: false },   // drawn by hand, on the page's own white
   center: [0, 6, 76], release: 900, liveAt: 2600,
   fit: { width: 0.8, height: 0.86, points: () => [
     [-WALL.x, -14, 0], [WALL.x, -14, 0], [-WALL.x, -6, 0], [WALL.x, -6, 0],
