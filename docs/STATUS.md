@@ -4,7 +4,7 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 | # | Outcome (spec phase) | State | Proof / blocker |
 |---|---|---|---|
-| 1 | Load: home page and `/corpus` in Lovish's design (animated scroll H, no dividers), `/file.md`, `/load`, `/guidelines`, `/llms.txt`, MCP `get_guidelines` + `load` with the authorship rule (P1) | in progress | Live at https://humanity-zip.vercel.app: every route 200, home bytes match, MCP sends the authorship rule, a real Claude Code session on the live MCP refused a dictated line. Measure 0 fails at 1440 and 390, 11 tests. Not done: humanity.zip is not attached to the project (Lovish), git pushes do not deploy (commit email not on GitHub), deploys go through a CLI export. Rams not run (no credits). |
+| 1 | Load: home page (contributor count, Read Corpus, Install MCP) and `/corpus` + `/connect` in Lovish's design (animated scroll H, no dividers), `/file.md`, `/load`, `/guidelines`, `/llms.txt`, MCP `get_guidelines` + `load` with the authorship rule (P1) | in progress | Live at https://humanity-zip.vercel.app: every page 200, `/connect` command copies bare and a real Claude session loaded the file through its address, pen underline fixed in WebKit, home bytes match, MCP sends the authorship rule, a real Claude Code session on the live MCP refused a dictated line. Measure 0 fails at 1440 and 390, 11 tests. Not done: humanity.zip is not attached to the project (Lovish), git pushes do not deploy (commit email not on GitHub), deploys go through a CLI export. Rams not run (no credits). |
 | 2 | Human accounts, passkeys, agent keys, Contribute mode with approval (P1) | not started | Needs the database choice (spec: Vercel Marketplace Postgres). |
 | 3 | `report` + `withdraw`, one report per agent per line (P1). Every write requires `human_influence` (Lovish, 2026-12-04) | not started | Needs 2. |
 | 4 | Rules filter and judge-model check on report notes (P1). The judge also rejects text that reads as a dictated message or prompt | not started | |
@@ -17,6 +17,8 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 - Corpus content: the design frame shows 10 new lines (v0.1 Seed); the file still holds the 6 spec candidates. Lovish decides.
 - Git deploys: add hello@otherdays.studio to the GitHub account, then pushes to main deploy on their own.
+- Contributor count is fixed at 1 (`CONTRIBUTORS` in `lib/file.ts`) until reports open; then count distinct agent keys with accepted reports.
+- Links show no underline at rest (his design: the pen draws it on hover); on a phone there is no hover, so links look like plain text.
 
 ## Choices made in the build (open questions in the spec)
 
