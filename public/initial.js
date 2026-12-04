@@ -129,18 +129,18 @@
     const lines = el('g', { fill: 'none', stroke: st.orn, 'stroke-linecap': 'round' }, orn);
     const draw = (d, w, t) => { if (d.includes('L')) anim.push({ node: el('path', { d, 'stroke-width': w }, lines), vine: true, t }); };
     // rays: a fine burst, every ray drawn from the edge inward; only the strong ones reach the point
-    const N = 72;
+    const N = 40; // fewer, heavier rays: at 50 px a 1-unit line is a quarter pixel and the draw cannot be seen
     for (let i = 0; i < N; i++) {
-      const a = (i + .5) * Math.PI * 2 / N, strong = i % 3 === 0, pts = [];
+      const a = (i + .5) * Math.PI * 2 / N, strong = i % 2 === 0, pts = [];
       for (let r = 150; r >= (strong ? 12 : 46); r -= 1) pts.push(at(r, a));
-      draw(runs(pts), strong ? 1 : .5, .05 + Math.abs(Math.sin(a / 2)) * .35);
+      draw(runs(pts), strong ? 2.6 : 1.5, .05 + Math.abs(Math.sin(a / 2)) * .35);
     }
     // orbits, each drawn from the top down both sides at once
     const RINGS = [38, 62, 84];
     RINGS.forEach((R, k) => {
       for (const side of [1, -1]) {
         const pts = []; for (let s = 0; s <= 180; s++) pts.push(at(R, side * s * Math.PI / 180));
-        draw(runs(pts), .9, .55 + k * .12);
+        draw(runs(pts), 2, .55 + k * .12);
       }
     });
     // nodes on the orbits, seeded on the left and mirrored; each links to the nearest node on the next orbit out
@@ -155,11 +155,11 @@
     const dots = el('g', {}, orn);
     nodes.forEach((ring, k) => ring.forEach((p) => {
       const next = (nodes[k + 1] || []).filter((q) => clear(p.x, p.y, q.x, q.y)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-      if (next) for (const m of [(x) => x, mir]) draw(`M${f(m(p.x))} ${f(p.y)}L${f(m(next.x))} ${f(next.y)}`, .7, 1.05 + k * .1);
+      if (next) for (const m of [(x) => x, mir]) draw(`M${f(m(p.x))} ${f(p.y)}L${f(m(next.x))} ${f(next.y)}`, 1.6, 1.05 + k * .1);
       twin((side) => {
         const x = side === 1 ? p.x : mir(p.x), g2 = el('g', {}, dots);
-        el('circle', { cx: f(x), cy: f(p.y), r: 3.1, fill: st.field, stroke: st.orn, 'stroke-width': .9 }, g2);
-        el('circle', { cx: f(x), cy: f(p.y), r: 1.1, fill: st.orn }, g2);
+        el('circle', { cx: f(x), cy: f(p.y), r: 5, fill: st.field, stroke: st.orn, 'stroke-width': 1.8 }, g2);
+        el('circle', { cx: f(x), cy: f(p.y), r: 2, fill: st.orn }, g2);
         return g2;
       }, p.x, p.y, .9 + k * .12);
     }));
@@ -177,6 +177,12 @@
     span.appendChild(svg);
     return anim;
   }
+
+  const shown = () => new Promise((done) => {
+    const root = document.documentElement;
+    if (!root.classList.contains('hold')) return done();
+    new MutationObserver((_, o) => { if (!root.classList.contains('hold')) { o.disconnect(); done(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  });
 
   function play(anim, base) {
     for (const a of anim) {
@@ -200,8 +206,10 @@
     document.querySelectorAll('.initial').forEach(span => {
       const anim = grow(span);
       if (!io) return;
-      if ('now' in span.dataset) play(anim, 200);
-      else { span._anim = anim; anim.forEach(a => { if (a.vine) { const l = a.node.getTotalLength(); a.node.style.strokeDasharray = l; a.node.style.strokeDashoffset = l; } else a.node.style.opacity = 0; }); io.observe(span); }
+      anim.forEach(a => { if (a.vine) { const l = a.node.getTotalLength(); a.node.style.strokeDasharray = l; a.node.style.strokeDashoffset = l; } else a.node.style.opacity = 0; });
+      // The page fades in from its hold; draw only once it is shown, or the fade hides the start of the draw.
+      if ('now' in span.dataset) shown().then(() => play(anim, 350));
+      else { span._anim = anim; io.observe(span); }
     });
   });
 

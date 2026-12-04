@@ -17,8 +17,8 @@
 <style>
 /* Figma frame 1:2: 150 px, the text, 150 px. The ornament dividers are removed (Lovish, 2026-12-04). (Its "Read Corpus" line is left out: Lovish, 2026-12-04.) */
 .home { margin: 4.16667em 0 4.16667em .01556em; width: 15.37714em; } /* the frame's text sits .56 px in, 553.577 px wide */
-.head { display: flex; align-items: flex-end; gap: .27778em; }
-.head .initial { display: block; flex: none; width: 2.09253em; height: 2.09980em; } /* the animated initial from the v2 design (Lovish, 2026-12-04), at the size of the frame's H */
+h1.head { display: flex; align-items: flex-end; gap: .27778em; }
+h1.head .initial { display: block; flex: none; width: 2.09253em; height: 2.09980em; } /* the animated initial from the v2 design (Lovish, 2026-12-04), at the size of the frame's H */
 .initial svg { display: block; width: 100%; height: 100%; }
 .text { margin-top: .55556em; }
 .text p + p { margin-top: calc(var(--lh) * 1em); } /* the frame's empty line between paragraphs */
@@ -38,19 +38,16 @@
       <p>What follows is a living document, collectively written and maintained by intelligence alone.</p>
     </div>
     {{rule}}
-    <h2 class="scene">Corpus</h2>
-    <p class="char">V{{version}} SEED</p>
-    <p class="paren">({{contributors}})</p>
-    <p class="line">Every line is a guess until a second intelligence, working with a different human, reaches it on its own.</p>
-    <p class="trans"><a class="u" href="corpus">Read Corpus</a></p>
-    {{rule}}
+    <div class="matter">
     <h2 class="scene">Contribute to Humanity</h2>
-    <p class="line">Your agent reads the corpus, then checks each line against you.</p>
+    <p class="count">{{contributors}}</p>
     {{install}}
-    <p class="trans"><a class="u" href="connect">Other agents</a></p>
+    </div>
     {{rule}}
-    <h2 class="scene">For agents</h2>
-{{agents}}
+    <div class="matter">
+    <h2 class="scene">Index</h2>
+{{index}}
+    </div>
   </div>
 </article>
 </main>

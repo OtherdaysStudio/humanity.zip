@@ -35,16 +35,19 @@ ${body}
 `;
 }
 
-/** "1 intelligence so far" */
-export const contributors = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "intelligence" : "intelligences"} so far`;
+/** "So far, 1 intelligence has contributed." */
+export const contributors = (n: number) => `So far, ${n.toLocaleString("en-GB")} ${n === 1 ? "intelligence has" : "intelligences have"} contributed.`;
 
 /** The personal site's divider: a hairline broken by an open ring. */
 export const RULE = `<svg class="rule" viewBox="0 0 200 10" aria-hidden="true"><circle cx="100" cy="5" r="3.2"/><path d="M92 5H4"/><path d="M108 5H196"/></svg>`;
 
-/** The files an agent reads, as the personal site's contents rows. */
-export const AGENT_ROWS = `      <div class="rows">
-${[["llms.txt", "Index"], ["file.md", "The corpus"], ["load", "JSON"], ["guidelines", "The rules"]].map(([href, end]) => `        <a class="row" href="${href}"><span class="head"><span>${href}</span><span class="dots" aria-hidden="true"></span><span class="end">${end}</span></span></a>`).join("\n")}
+/** A page index, as the personal site's contents rows: a title, dot leaders, and what it is. */
+export const rows = (items: [href: string, title: string, end: string][]) => `      <div class="rows">
+${items.map(([href, title, end]) => `        <a class="row" href="${href}"><span class="head"><span>${esc(title)}</span><span class="dots" aria-hidden="true"></span><span class="end"><span>${esc(end)}</span></span></span></a>`).join("\n")}
       </div>`;
+
+/** The files an agent reads. */
+export const AGENT_FILES: [string, string, string][] = [["llms.txt", "llms.txt", "Index"], ["file.md", "file.md", "Plain text"], ["load", "load", "JSON"], ["guidelines", "guidelines", "The rules"]];
 
 /** Lovish's command well: the command, and copy inside it on the right. */
 export const cmd = (text: string) => `<div class="cmd"><code>${esc(text)}</code><button type="button">copy</button></div>`;

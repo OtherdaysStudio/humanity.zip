@@ -70,12 +70,14 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .row { display: block; padding: .375em 0; }
 .row .head { display: flex; align-items: baseline; }
 .row .head span:first-child { min-width: 0; }
-.row .dots { position: relative; flex: 1; min-width: 1.5em; height: 3px; margin: 0 .35em; color: var(--ink2);
+.row .dots { position: relative; flex: 1; min-width: 1.5em; height: 3px; margin: 0 calc(var(--fs) * -4.39858) 0 .35em; color: var(--ink2);
   background: radial-gradient(circle, currentColor .9px, transparent 1.3px) left bottom / 7px 3px repeat-x; } /* slop-lint-disable-line web-bar: the personal site's dot leaders, Lovish 2026-12-04 */
 .row .dots::after { content: ""; position: absolute; inset: 0; width: 0; opacity: 0; transition: opacity .2s, width 0s .2s;
   background: radial-gradient(circle, var(--ink) .9px, transparent 1.3px) left bottom / 7px 3px repeat-x; }
 .row.inked .dots::after, .row:hover .dots::after, .row:focus-visible .dots::after { width: 100%; opacity: 1; transition: width .22s steps(var(--n, 30), end), opacity 0s; }
-.row .end { flex-shrink: 0; width: 5.39858em; text-align: right; color: var(--ink2); } /* a fixed box, so its left edge sits on a column line (the grid pitch is .5em) */
+.row .end { position: relative; flex-shrink: 0; width: calc(var(--fs) * 4.39858); text-align: right; color: var(--ink2); } /* a fixed box in page units, so its left edge sits on a column line at any type size (the pitch is .5 of --fs) */
+.row .end > span { background: var(--page); padding-left: .35em; } /* the leaders run under the box and stop at the word */
+.row:is(:hover, :focus-visible) .end > span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 /* A command: Lovish's well (2026-12-04 mock, "Contribute to Humanity"). A flat grey fill, the command in the text face,
    and "copy" inside it on the right. The command wraps anywhere, so the whole address shows at every width. */
@@ -85,20 +87,15 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .cmd button:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 * + .cmd, .cmd + * { margin-top: calc(var(--lh) * .5em); }
 
-/* Script form, from the personal site's home: a divider, a section heading (.scene), then a name (.char), what it is
-   (.paren), one line (.line) and the link on the right (.trans). Lovish, 2026-12-04: "use dividers or indents like this".
-   This column is 15.4em, about the personal site's phone width, so the indents are its phone indents at every width. */
-.date { color: var(--ink2); }
-.rule { filter: url(#ink); display: block; width: 8.39858em; height: .5em; margin: calc(var(--lh) * 3em) auto 0; fill: none; stroke: var(--ink2); stroke-linecap: round; } /* slop-lint-disable-line web-bar: the personal site's divider, Lovish 2026-12-04 "use dividers or indents like this" */
+/* From the personal site's home: a divider, then a section heading (.scene). Lovish, 2026-12-04: "use dividers or indents
+   like this", then "a page index style thing works best here". */
+.rule { filter: url(#ink); display: block; width: calc(var(--fs) * 8.39858); height: calc(var(--fs) * .5); margin: calc(var(--lh) * 3em) auto 0; fill: none; stroke: var(--ink2); stroke-linecap: round; } /* slop-lint-disable-line web-bar: the personal site's divider, Lovish 2026-12-04 "use dividers or indents like this" */
 .rule path { stroke-width: .7; }
 .rule circle { stroke-width: 1; }
 .scene { margin-top: calc(var(--lh) * 3em); }
-.char, .trans { letter-spacing: .05em; }
-.scene + *, .char + .paren + .line + .trans, h1 + p, .date + h1 { margin-top: calc(var(--lh) * 1em); }
-.char { margin-left: 4.5em; } /* the personal site's phone indents (30%, 18%, 8%), snapped to the .5em grid */
-.paren { margin-left: 3em; width: 9.5em; }
-.line { margin-left: 1em; width: 13em; text-wrap: balance; }
-.trans { text-align: right; }
+.scene + *, h1 + p { margin-top: calc(var(--lh) * 1em); }
+.matter { font-size: .8em; } /* everything after the essay, at 0.8 of the text size (Lovish, 2026-12-04) */
+.matter .count { color: var(--ink2); }
 
 /* Letterpress: a pressed link sinks half a pixel and its ink spreads, then lifts on release. */
 article a { position: relative; top: 0; transition: top .16s ease-out, text-shadow .16s ease-out; }
