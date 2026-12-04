@@ -144,9 +144,9 @@ article a:active { top: .5px; text-shadow: .3px 0 currentColor; transition-durat
 /* Lovish's footer, 2026-12-04: his two hands, small, and his X handle under them. The width keeps both edges on the .5em grid, as the divider's does. */
 .foot { margin-top: 3lh; font-size: .8em; text-align: center; color: var(--ink2); }
 .foot img { display: block; width: calc(var(--fs) * 3.39858 / .8); height: auto; margin: 0 auto; }
-.foot p { margin-top: .5lh; }
+.foot p { margin-top: 1.5lh; font-size: .8125em; } /* links smaller, more room under the hands (Lovish, 2026-12-04) */
 .foot a { color: inherit; text-decoration: none; }
-.foot a + a { margin-left: 2em; } /* X, then GitHub (Lovish, 2026-12-04); the gap keeps the two 44 px hit areas apart */
+.foot a + a { margin-left: 2em; } /* Twitter, then GitHub (Lovish, 2026-12-04); the gap keeps the two 44 px hit areas apart */
 .foot a::before { content: ""; position: absolute; inset: -12px -8px; } /* a 44 px hit area round the small handle; .u is already relative */
 /* Phones have no hover (Lovish, 2026-12-04: "phone links just draw underlines from the start"): every link's pen draws itself in once, and stays. */
 @keyframes draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
