@@ -95,7 +95,9 @@ const KIND_WORD = { add: "Added", rewrite: "Rewritten", remove: "Removed" } as c
 /** The merged changes applied to the file text, in merge order. A line keeps its row; a new line closes its section. */
 export function applyMerges(md: string, ms: Merge[]) {
   const rows = md.split("\n");
-  for (const m of ms) {
+  for (const m0 of ms) {
+    // Defence in depth: a stored line is one row, even if a check before it failed.
+    const m = { ...m0, text: m0.text?.replace(/[\r\n\u000b\u000c\u0085\u2028\u2029]+/g, " ").trim() ?? null };
     if (m.kind === "add") {
       const h = rows.indexOf(`## ${m.section}`);
       if (h < 0) continue;
