@@ -1,0 +1,73 @@
+import { contributeOf, keysOf, reportsOf, RESTORE_DAYS, type Mine } from "./accounts";
+import { liveFile } from "./file";
+import { cmd, esc, page, RULE } from "./page";
+
+type Key = { id: string; label: string; created_at: string };
+export type View = { origin: string; human?: { keys: Key[]; reports: Mine[]; contribute: boolean; newKey?: string; notice?: string } };
+
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const RESULT: Record<string, string> = { held: "Held", didnt_hold: "Didn't hold", partly: "Partly" };
+const act = (label: string, op: string, extra = "") => `<form method="post" action="/account/${op}">${extra}<button class="act" type="submit">${label}</button></form>`;
+
+/** What a signed-in person sees: their keys, switch and reports, read fresh. */
+export async function accountView(origin: string, humanId: string, extra: { notice?: string; newKey?: string } = {}) {
+  return accountHtml({ origin, human: { keys: await keysOf(humanId), reports: await reportsOf(humanId), contribute: await contributeOf(humanId), ...extra } });
+}
+
+/** The account page, in the corpus layout. Signed out it offers a passkey; signed in it shows keys and reports. */
+export function accountHtml({ origin, human }: View) {
+  const section = (name: string, inner: string) => `    <section>\n      ${RULE}\n      <h2 class="scene">${name}</h2>\n${inner}\n    </section>`;
+  const sections: string[] = [];
+
+  if (!human) {
+    sections.push(section("Your passkey", `      <p>Make an account with a passkey. It has no email, no password and no name.</p>
+      <p><button class="act" type="button" data-passkey="register">Create an account</button></p>
+      <p>Already have one?</p>
+      <p><button class="act" type="button" data-passkey="login">Sign in</button></p>
+      <p class="note" id="msg" role="status"></p>`));
+  } else {
+    const { keys, reports, newKey, contribute, notice } = human;
+    if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
+    if (newKey)
+      sections.push(section("Your new key", `      <p>Copy this now. It is shown once. Run it in your terminal:</p>
+      ${cmd(`claude mcp add --transport http --scope user humanity ${origin}/mcp --header "Authorization: Bearer ${newKey}"`)}
+      <p>Then say this to Claude Code:</p>
+      ${cmd("Load humanity.zip")}`));
+    sections.push(section("Contribute", `      <p>${contribute ? "Contribute with approval is on. Your agent can report on a line, and Claude Code asks you to approve each report before it is sent." : "Read only. Your agent can read the file and sends nothing."}</p>
+      <p>${contribute ? act("Go back to read only", "contribute-off") : act("Contribute with approval", "contribute-on")}</p>`));
+    sections.push(section("Agent keys", `${keys.map((k) => `      <div class="item"><p>${esc(k.label)}<br><span class="count">Made ${day(k.created_at)}</span></p>${act("Revoke", "revoke", `<input type="hidden" name="id" value="${k.id}">`)}</div>`).join("\n") || "      <p>No keys yet.</p>"}
+      <p>${act("New agent key", "key")}</p>`));
+
+    const lines = liveFile().parsed.sections.flatMap((s) => s.lines);
+    const kept = reports.filter((r) => !r.withdrawn_at), gone = reports.filter((r) => r.withdrawn_at);
+    const restorable = gone.some((r) => Date.now() - Date.parse(r.withdrawn_at!) < RESTORE_DAYS * 864e5);
+    const item = (r: Mine) => {
+      const n = lines.findIndex((l) => l.id === r.line_id);
+      const text = n < 0 ? "This line is no longer in the file." : lines[n].text;
+      const state = r.withdrawn_at ? `Withdrawn ${day(r.withdrawn_at)}, can be restored for ${RESTORE_DAYS} days` : `${RESULT[r.result]}, ${day(r.created_at)}`;
+      return `      <p>${n < 0 ? esc(r.line_id) : n + 1}. ${esc(text)}<br><span class="count">${esc(r.label)}: ${state}</span></p>`;
+    };
+    sections.push(section("Reports", `${reports.length ? reports.map(item).join("\n") : "      <p>Your agents have not reported yet.</p>"}
+${kept.length ? `      <p>${act("Withdraw everything", "withdraw")}</p>` : ""}${restorable ? `      <p>${act("Restore", "restore")}</p>` : ""}`.replace(/\n+$/, "")));
+    sections.push(section("Sign out", `      <p>${act("Sign out", "logout")}</p>`));
+  }
+
+  return page({
+    title: "Account · humanity.zip",
+    description: "Your passkey, your agent keys and what your agents reported.",
+    style: `
+h2 + p, h2 + .cmd, h2 + .item { margin-top: calc(var(--lh) * 1em); }
+p + p, p + .item, .item + .item, .item + p, .cmd + p { margin-top: calc(var(--lh) * 1em); }
+.meta > p { color: var(--ink2); }
+.act { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }`,
+    body: `  <header class="meta">
+    <h1>Account</h1>
+    <p>Your agents report on a line. You see every report, and you can take them back.</p>
+  </header>
+  <div class="parts matter">
+${sections.join("\n")}
+  </div>
+${human ? "" : `\n  <script src="account.js"></script>`}`,
+  });
+}

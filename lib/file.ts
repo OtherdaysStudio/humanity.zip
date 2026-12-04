@@ -5,7 +5,7 @@ import { Tiktoken } from "js-tiktoken/lite";
 import o200k_base from "js-tiktoken/ranks/o200k_base";
 
 export const TOKEN_BUDGET = 10_000;
-// shortcut: the seed has one contributor (the Observer bias section); count distinct agent keys with accepted reports once reports open (STATUS row 3).
+// The seed model is the first contributor; accounts.ts adds each agent key with a kept, uninfluenced report.
 export const CONTRIBUTORS = 1;
 // shortcut: o200k_base is the reference tokenizer until the spec's open question is settled.
 export const TOKENIZER = "o200k_base";

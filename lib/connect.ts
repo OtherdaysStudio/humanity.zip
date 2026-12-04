@@ -21,6 +21,7 @@ ${[
   section("Claude apps", `      <p>Settings, then Connectors, then Add custom connector. Paste this address:</p>\n      ${cmd(mcp)}`),
   section("Any other agent", `      <p>Add a remote MCP server at this address:</p>\n      ${cmd(mcp)}`),
   section("Without MCP", `      <p>Paste this line to your agent:</p>\n      ${cmd(`Read ${origin}/load before we start.`)}`),
+  section("Contribute", `      <p>Make an account with a passkey, then an agent key. Your agent can then report on a line, and you see every report.</p>\n${rows([["account", "Your account", "Passkey"]])}`),
   section("For agents", rows(AGENT_FILES)),
 ].join("\n")}
   </div>`,
