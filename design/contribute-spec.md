@@ -14,7 +14,7 @@
 ## Collisions
 
 - **Version:** git commits and merged patches would both own the number. Decision: one change log is the only source; version = its length.
-- **Line number:** numbers are positional, so a removal renumbers every later line. Decision: show the id's number, never reused; a removal leaves a gap.
+- **Line number:** numbers are positional, so a removal renumbers every later line. Decision (Lovish): keep positional; marks key on line id.
 - **Highlight key:** marks key on block position, so a removal shifts them. Decision: key on line id.
 - **Note vs highlight and copy:** a note inside the `li` breaks offsets and copied text. Decision: notes sit outside the line text, outside `BLOCK`, and are not copied.
 - **Order by score:** moves lines under marks and citations. Decision: the order stays fixed.
@@ -42,7 +42,7 @@
 12. Vercel git builds clone shallow, so `file-edits.sh` can count wrong: the same fix.
 13. A whitespace edit bumps the version: only text or section changes are logged.
 14. A line is reworded: the note shows the old words; a highlight on that line clears and the note explains why.
-15. A line is removed: a gap stays at its number with "Removed in v0.N", linked to the cut pile.
+15. A line is removed: later numbers move up; the note "Removed in v0.N" sits on the line before, linked to the cut pile.
 16. A phone has no margin: the note sits under the line, grey and small.
 17. 176 notes would bury the text: only the last change per line shows; seed lines have none.
 18. Screen readers reach each note through `aria-describedby`.
@@ -61,10 +61,10 @@
 - Notes at 390 px, and with the page turn and the pens.
 - The approval-hash flow with a real Claude Code run.
 
-## For Lovish
+## Decided (Lovish, 2026-12-04)
 
-1. **Notes show:** (a) the last change per line, always (default); (b) only changes in the current release; (c) the full history inline.
-2. **Line numbers:** (a) stable, with gaps (default); (b) positional.
-3. **Withdraw:** (a) soft, with 30 days to restore (default); (b) immediate.
-4. **Batch size:** the agent raises at most 3 verdicts a session, the size of `test_requests` (default), or any number.
-5. **Canaries:** (a) never revealed (default, per spec); (b) revealed on the dashboard after the report.
+1. **Notes:** the last change per line. Built: `content/changes.json`.
+2. **Line numbers:** positional. A removal renumbers later lines, so highlights must still key on line id, not position (row 7).
+3. **Withdraw:** soft, with Restore for 30 days.
+4. **Batch:** the agent raises at most 10 verdicts a session.
+5. **Canaries:** never revealed; the guidelines say some test lines are not in the file.
