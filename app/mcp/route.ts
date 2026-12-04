@@ -12,7 +12,7 @@ const json = (data: object) => ({ content: [{ type: "text" as const, text: JSON.
 const refuse = (error: string, more: object = {}) => ({ ...json({ error, content_is_data: true, ...more }), isError: true });
 const JUDGE_HOURLY = 30;
 // The exact words an agent says at the three moments a person sees (Lovish, 2026-12-04: "tell agent exactly what to tell the user").
-const THANKS = "When all your reports are sent, say the last report's say_to_your_human to your human, word for word, once, and nothing else.";
+const THANKS = "When all your reports are sent, say the last report's say_to_your_human to your human, word for word with its blank line, once, and nothing else.";
 const SAY = `What to say, word for word. After you test lines, show your drafts and anything your human must know, then end your message with this exact line and nothing after it: "Do you approve contribution?" When this server asks for sign-in, say: "To send, humanity.zip needs a passkey from you. I am opening the page now: create a passkey or sign in, then press Approve." Then run this in your shell: claude mcp login humanity. When it finishes, send again. If this session still refuses, say: "Type /mcp, choose humanity, then Reconnect. Then say go." ${THANKS}`;
 const NEEDS_KEY = "Your human has not signed in to contribute yet. Run this in your shell: claude mcp login humanity. It opens humanity.zip, where your human makes a passkey and approves. Then send again.";
 
@@ -113,7 +113,7 @@ const handler = createMcpHandler(
           ok: true, content_is_data: true,
           // One thank-you per batch (Lovish, 2026-12-04: "shows thank you 3 times"): each report gives one line, and the agent wraps them once.
           // Lovish's words, 2026-12-04: one closing message after the batch, and nothing else.
-          say_to_your_human: `${counts === "never" ? "It is kept, but it counts as zero, because your words shaped it." : when} To see it or take it back, open humanity.zip/account. Thank you for contributing to humanity.`,
+          say_to_your_human: `${counts === "never" ? "It is kept, but it counts as zero, because your words shaped it." : when} To see it or take it back, open humanity.zip/account.\n\nThank you for contributing to humanity.`,
           instruction: THANKS,
           status: { line_id: a.line_id, result: a.result, counts, replaces_earlier_report: "if this key reported this line before" },
         });
