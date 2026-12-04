@@ -16,8 +16,11 @@ export const noteMarkdown = (slug: string) => (slug in NOTES ? readFileSync(join
 /** The small Markdown these pieces use: # title, ## headings, paragraphs and - lists. Nothing else is needed or parsed. */
 export function noteHtml(slug: string) {
   const md = noteMarkdown(slug);
-  if (!md) return null;
-  const { form, date, figure } = NOTES[slug];
+  return md ? mdPage(md, NOTES[slug]) : null;
+}
+
+/** A Markdown file in the notes layout: the notes, and the privacy and terms pages. */
+export function mdPage(md: string, { form, date, figure }: { form: string; date: string; figure?: Figure }) {
   const blocks = md.trim().split(/\n{2,}/);
   const title = blocks.shift()!.replace(/^# /, "");
   const lede = blocks[0] && !/^(## |- )/.test(blocks[0]) ? blocks.shift()! : "";

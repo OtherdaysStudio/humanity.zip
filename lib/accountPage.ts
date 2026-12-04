@@ -25,10 +25,10 @@ export function accountHtml({ origin, known, human }: View) {
   if (!human) {
     const open = writesOpen();
     sections.push(`      <div class="rows">
-${open ? button("register", "Create an account", "New passkey", known ? " data-known" : "") + "\n" : ""}${button("login", "Sign in", "Your passkey")}
+${open ? button("register", "New here", "Create passkey", known ? " data-known" : "") + "\n" : ""}${button("login", "Have a passkey", "Sign in")}
       </div>
       <p class="note" id="msg" role="status"></p>
-      <p class="note">${open ? "The passkey stays on your device, behind your face, fingerprint or PIN. No email, no password, no name." : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>`);
+      <p class="note">${open ? 'The passkey stays on your device, behind your face, fingerprint or PIN. No email, no password, no name. By creating one, you accept the <a class="u" href="/terms">terms</a> and the <a class="u" href="/privacy">privacy policy</a>.' : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>`);
   } else {
     const { keys, reports, newKey, contribute, notice, confirmDelete } = human;
     if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
@@ -69,7 +69,7 @@ p + p, p + .item, .item + .item, .item + p, .cmd + p { margin-top: calc(var(--lh
 .meta > p { color: var(--ink2); }
 .act { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
-.rows:has(button.row) { --end: 6.59787; } /* wide enough for "Your passkey"; one and a half end columns */
+.rows:has(button.row) { --end: 7.69735; } /* wide enough for "Create passkey"; one and three quarter end columns */
 button.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
 .rows + .note, .note + .note { margin-top: calc(var(--lh) * 1em); }
 .note { color: var(--ink2); }
