@@ -24,6 +24,7 @@ h1, h2 { font: inherit; text-wrap: balance; }
 .back::before { content: ""; position: absolute; inset: -6px; } /* 44px hit area */
 .back:hover { background: var(--line); }
 .back svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (pointer: coarse) { .back { display: none; } } /* touch screens swipe back (Lovish, 2026-12-04) */
 em { font-style: italic; } /* slop-lint-disable-line web-bar: Lovish 2026-12-04, only "humanity" and "intelligence" are ever italic */
 /* The frame's ornament: a fleuron, a rule, the fleuron mirrored. .flip turns it upside down, as the frame does above a passage. */
 .orn { display: block; width: 15.39858em; height: 1.04em; overflow: visible; }
