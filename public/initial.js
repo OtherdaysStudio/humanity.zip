@@ -1,7 +1,7 @@
 // humanity.zip: the animated initial, first ported from the v2 design (design/home-v2.html); the ornament is now a glory (see below).
 /* Procedural initials: each one is grown from its seed (the line id), so it never changes. */
 (() => {
-  const NS = 'http://www.w3.org/2000/svg', S = 200, G = 100, U = S / G;
+  const NS = 'http://www.w3.org/2000/svg', S = 200, G = 100, U = S / G, R = 20; // R: the plate's corner radius (Lovish, 2026-12-04: "round the corners"); the rule and the clip follow it inward
   const css = getComputedStyle(document.documentElement);
   const INK = css.getPropertyValue('--ink').trim() || '#000000';
   const PAPER = css.getPropertyValue('--page').trim() || '#FFFFFF';
@@ -81,13 +81,13 @@
     const flt = el('filter', { id: uid + 'r', x: '-5%', y: '-5%', width: '110%', height: '110%' }, defs);
     el('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.85', numOctaves: '2', seed: String(rand() * 999 | 0) }, flt);
     el('feDisplacementMap', { in: 'SourceGraphic', scale: '1' }, flt); // a lighter woodcut edge, so curves read clean
-    const clip = el('clipPath', { id: uid + 'c' }, defs); el('rect', { x: 9, y: 9, width: S - 18, height: S - 18 }, clip);
+    const clip = el('clipPath', { id: uid + 'c' }, defs); el('rect', { x: 9, y: 9, width: S - 18, height: S - 18, rx: R - 8 }, clip);
     const g = el('g', { filter: `url(#${uid}r)` }, svg);
 
     // frame
-    if (st.field === INK) el('rect', { x: 1, y: 1, width: S - 2, height: S - 2, fill: INK }, g);
-    else el('rect', { x: 2, y: 2, width: S - 4, height: S - 4, fill: PAPER, stroke: st.frame, 'stroke-width': st.stipple ? 1.4 : 3.2 }, g);
-    if (st.rule) el('rect', { x: 7, y: 7, width: S - 14, height: S - 14, fill: 'none', stroke: st.rule, 'stroke-width': st.field === INK ? .9 : .8 }, g);
+    if (st.field === INK) el('rect', { x: 1, y: 1, width: S - 2, height: S - 2, rx: R, fill: INK }, g);
+    else el('rect', { x: 2, y: 2, width: S - 4, height: S - 4, rx: R - 1, fill: PAPER, stroke: st.frame, 'stroke-width': st.stipple ? 1.4 : 3.2 }, g);
+    if (st.rule) el('rect', { x: 7, y: 7, width: S - 14, height: S - 14, rx: R - 6, fill: 'none', stroke: st.rule, 'stroke-width': st.field === INK ? .9 : .8 }, g);
 
     const mask = letterMask(letter, st.font, st.size, st.halo, st.weight);
     const M = 13;
