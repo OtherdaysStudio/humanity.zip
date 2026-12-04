@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A fish tank, seen from outside</title>
+<!-- "Who are we?": a fish has no word for water, and the reader looks in from outside. A glass tank with gravel, a stone
+     and an air stone; the hero is the water's surface. Hover and a ripple spreads from the pointer; click and bubbles rise
+     from the air stone and break the surface. Pencil style, drawn by hand on the page's white. Linejig kernel and
+     three.js 0.160.0, both MIT, served from /lj. -->
+<script type="importmap">
+{ "imports": { "three": "/lj/three.module.min.js", "three/addons/": "/lj/addons/" } }
+</script>
+<link rel="stylesheet" href="/lj/linejig.css">
+<style>
+:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }</style>
+</head>
+<body>
+<main><div id="plate" role="img" aria-label="A glass fish tank with gravel and a stone. Ripples spread across the water, and bubbles rise to the surface."></div></main>
+<script type="module">
+import { createFigure } from '/lj/linejig.js';
+
+const UP = [0, 0, 1];
+const ASSEMBLY = [
+  { name: 'base',   parts: 'the base rim',                    mountsOn: null,     from: UP },
+  { name: 'gravel', parts: 'the gravel bed',                  mountsOn: 'base',   from: UP },
+  { name: 'stone',  parts: 'the stone and the air stone',     mountsOn: 'gravel', from: UP },
+  { name: 'glass',  parts: 'the glass and the top rim',       mountsOn: 'base',   from: UP },
+  { name: 'water',  parts: 'the water surface (the hero)',    mountsOn: 'glass',  from: UP, hero: true },
+];
+
+const X = 40, Y = 22, Z0 = 5, Z1 = 60, WZ = 50;                       // the glass box and the water line
+const AIR = [28, -10];                                                // the air stone, on the gravel
+const RIPPLE = 1500, BUBBLES = 1800, GAP = 420;
+
+function model(K, st) {
+  const { axes, box, rrect, circ, solid, add, ringAt, layer, P } = K;
+  const seg = (a, b, tone) => add(null, [{ pts: [P(...a), P(...b)] }], tone);
+  const edges = (near) => {                                           // the glass: lines only, so the water shows through
+    const c = [[-X, -Y], [X, -Y], [X, Y], [-X, Y]], isNear = ([x, y]) => x === X || y === Y;
+    for (let i = 0; i < 4; i++) {
+      const a = c[i], b = c[(i + 1) % 4], n = isNear(a) && isNear(b);
+      if (n === near) { seg([...a, Z0], [...b, Z0], near ? 'mid' : 'lo'); seg([...a, Z1], [...b, Z1], near ? 'mid' : 'lo'); }
+    }
+    for (const q of c) if ((q[0] === X && q[1] === Y) === near) seg([...q, Z0], [...q, Z1], near ? 'mid' : 'lo');   // only the corner nearest the viewer is near
+  };
+  const ring = (x, y, z, r, tone) => add(null, [{ pts: ringAt(axes([x, y, z], [1, 0, 0], [0, 1, 0], [0, 0, 1]), circ(r, 48), 0), closed: true }], tone);
+
+  layer('base');
+  solid(K.FZ, box(-X - 2, -Y - 2, X + 2, Y + 2, 2.5, 1.2), 0, Z0, 'edge', 'lo');
+  layer('glass'); edges(false);
+  layer('gravel');
+  solid(K.FZ, [rrect(-X + 0.5, -Y + 0.5, X - 0.5, Y - 0.5, 1), null], Z0, Z0 + 7, 'mid');
+  layer('stone');
+  solid(K.FZ, box(-28, -15, -6, 1, 7, 1.4), Z0 + 7, Z0 + 13, 'edge', 'lo');            // two stones, one on the other
+  solid(K.FZ, box(-25, -6, -14, 3, 4, 1), Z0 + 13, Z0 + 17, 'edge', 'lo');
+  solid(axes([AIR[0], AIR[1], 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]), [circ(3, 32), null], Z0 + 7, Z0 + 10, 'edge');
+  for (const b of st.bubbles) ring(AIR[0] + b.dx, AIR[1], b.z, b.r, 'mid');   // the bubbles, on their way up
+
+  layer('water');
+  const surface = ringAt(K.FZ, rrect(-X, -Y, X, Y, 0.6), WZ);
+  add(null, [{ pts: surface, closed: true }], 'hi');
+  for (const r of st.ripples) {                                       // each ripple: two rings that spread and thin out
+    for (const k of [1, 0.6]) if (r.r * k > 1) ring(r.x, r.y, WZ, r.r * k, k === 1 ? 'hi' : 'mid~');
+  }
+  K.hit('water', surface);
+
+  layer('glass'); edges(true);
+}
+
+let ripples = [], lastDrop = -Infinity, bubbleAt = -Infinity;
+const drop = (x, y, t) => { ripples.push({ x: Math.max(-X + 14, Math.min(X - 14, x)), y: Math.max(-Y + 14, Math.min(Y - 14, y)), t0: t }); };
+createFigure({
+  id: 'fish-tank', name: 'Fish tank', ASSEMBLY, stack: { travel: 24 }, still: true,
+  style: 'pencil', brand: { color: '#1c1c1c' }, pencil: { paper: 0, boil: false },
+  center: [0, 0, 30], release: 900, liveAt: 2600,
+  fit: { width: 0.74, height: 0.86, points: () => [
+    [-X - 2, -Y - 2, 0], [X + 2, -Y - 2, 0], [-X - 2, Y + 2, 0], [X + 2, Y + 2, 0],
+    [-X - 1, -Y - 1, Z1 + 2.5], [X + 1, -Y - 1, Z1 + 2.5], [-X - 1, Y + 1, Z1 + 2.5], [X + 1, Y + 1, Z1 + 2.5],
+  ] },
+  model,
+  state(K) {
+    if (K.REDUCED) return { ripples: [], bubbles: [] };
+    const t = K.live ? K.t : K.ht;
+    if (!K.live && K.ht > 900 && !ripples.length && lastDrop < 0) { drop(0, 0, t); lastDrop = t; }   // intro: one drop in the middle
+    if (K.live && K.hover === 'water' && K.pointer && t - lastDrop > GAP) {
+      const w = K.onPlane(K.pointer, [0, 0, WZ], [0, 0, 1]);
+      if (w) { drop(w[0], w[1], t); lastDrop = t; }
+    }
+    ripples = ripples.filter((r) => t - r.t0 < RIPPLE);
+    const bubbles = [];
+    const bt = t - bubbleAt;
+    if (bt < BUBBLES) for (let i = 0; i < 5; i++) {
+      const a = (bt - i * 220) / 1100;
+      if (a > 0 && a < 1) bubbles.push({ z: Z0 + 11 + (WZ - Z0 - 12) * a, r: 1 + 0.5 * (i % 2), dx: Math.sin(a * 6 + i) * 1.5 });
+      if (a >= 1 && a < 1 + 16 / 1100 && !ripples.some((r) => r.i === i && r.b === bubbleAt)) ripples.push({ x: Math.min(X - 14, AIR[0]), y: Math.max(-Y + 14, AIR[1]), t0: t, i, b: bubbleAt });
+    }
+    const q = (v) => Math.round(v * 10) / 10;
+    return {
+      ripples: ripples.map((r) => ({ x: q(r.x), y: q(r.y), r: q(2 + 11 * K.tween(Math.min(1, (t - r.t0) / RIPPLE))) })),
+      bubbles: bubbles.map((b) => ({ z: q(b.z), r: b.r, dx: q(b.dx) })),
+    };
+  },
+  key: (st) => JSON.stringify(st),
+  onReplay() { ripples = []; lastDrop = -Infinity; bubbleAt = -Infinity; },
+  HERO: { onHover() {}, onLeave() {}, onClick(id, p, K) { if (K.t - bubbleAt > BUBBLES) bubbleAt = K.t; } },
+});
+</script>
+</body>
+</html>

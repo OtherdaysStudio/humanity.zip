@@ -6,9 +6,9 @@ import { esc, page, RULE } from "./page";
 /** A Linejig drawing placed after the first paragraph under the heading `after`, wider than the text (the personal site's figures). */
 type Figure = { after: string; src: string; title: string };
 export const NOTES: Record<string, { phrase: string; form: string; date: string; figure?: Figure }> = {
-  understanding: { phrase: "intelligence understands humanity", form: "Working paper", date: "2026-12-04" },
+  understanding: { phrase: "intelligence understands humanity", form: "Working paper", date: "2026-12-04", figure: { after: "How a line is tested", src: "/fig/card-drawer.html", title: "A card-catalogue drawer full of index cards. Hover a card; click it and it lifts out to be read." } },
   "another-kind-of-mind": { phrase: "another kind of mind", form: "Essay", date: "2026-12-04", figure: { after: "It meets us through a slot", src: "/fig/letterbox.html", title: "A front door with a letterbox. Hover the flap; click it and a sheet pushes out through the slot." } },
-  "who-are-we": { phrase: "Who are we?", form: "Essay", date: "2026-12-04" },
+  "who-are-we": { phrase: "Who are we?", form: "Essay", date: "2026-12-04", figure: { after: "A view from outside", src: "/fig/fish-tank.html", title: "A glass fish tank, seen from outside. Hover the water to ripple it; click it and bubbles rise." } },
 };
 
 export const noteMarkdown = (slug: string) => (slug in NOTES ? readFileSync(join(process.cwd(), "content", "notes", `${slug}.md`), "utf8") : null);

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A card-catalogue drawer</title>
+<!-- "How intelligence understands humanity": one shared file of numbered lines, each pulled out and tested. A library
+     card drawer full of tabbed index cards; the hero is one card. Hover and it rises a little; click and it lifts out to
+     be read, holds, and drops back into its place. Pencil style, drawn by hand on the page's white. Linejig kernel and
+     three.js 0.160.0, both MIT, served from /lj. -->
+<script type="importmap">
+{ "imports": { "three": "/lj/three.module.min.js", "three/addons/": "/lj/addons/" } }
+</script>
+<link rel="stylesheet" href="/lj/linejig.css">
+<style>
+:root, :root[data-theme="light"] { --hi: #000000; --edge: #2e2e2e; --mid: #6e6e6e; --lo: #a6a6a6; }</style>
+</head>
+<body>
+<main><div id="plate" role="img" aria-label="A card-catalogue drawer full of index cards. One card lifts out and drops back."></div></main>
+<script type="module">
+import { createFigure } from '/lj/linejig.js';
+
+const UP = [0, 0, 1], FRONT = [0, 1, 0];
+const ASSEMBLY = [
+  { name: 'base',  parts: 'the drawer bottom',                 mountsOn: null,   from: UP },
+  { name: 'walls', parts: 'the back and the two sides',        mountsOn: 'base', from: UP },
+  { name: 'cards', parts: 'the index cards, back to front',    mountsOn: 'base', from: UP },
+  { name: 'front', parts: 'the drawer front, holder and pull', mountsOn: 'base', from: FRONT },
+  { name: 'card',  parts: 'the one card (the hero)',           mountsOn: 'base', from: UP, hero: true },
+];
+
+// The drawer runs along y; its front faces +y, toward the viewer's left. Cards stand across x, one every STEP along y.
+const W = 26, Y0 = -62, Y1 = 40, WALL = 28;
+const CARD = { x: 23, z0: 2, z1: 36, t: 0.8, tab: 12, tabH: 5 };
+const STEP = 6.6, N = 14, HERO = 7, LIFT = 30, HOVER = 0.18, HOLD = 1500;
+const TABS = [-14, 0, 14];                                            // tab positions repeat, as in a real drawer
+
+function model(K, st) {
+  const { axes, box, rrect, circ, solid, add, ringAt, layer } = K;
+  const A = (y) => axes([0, y, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]);   // a face in x and z at depth y
+  const card = (i, lift, tone) => {
+    const y = Y0 + 6 + i * STEP, F = A(y), tx = TABS[i % 3], z = lift;
+    const body = solid(F, [rrect(-CARD.x, CARD.z0 + z, CARD.x, CARD.z1 + z, 1), null], 0, CARD.t, tone);
+    const tab = solid(F, [rrect(tx - CARD.tab / 2, CARD.z1 - 1 + z, tx + CARD.tab / 2, CARD.z1 + CARD.tabH + z, 1.2), null], 0, CARD.t, tone);
+    return K.hull(body.concat(tab));
+  };
+
+  layer('base');
+  solid(K.FZ, box(-W - 2, Y0 - 2, W + 2, Y1, 2, 1), 0, 2, 'edge', 'lo');
+  layer('walls');
+  solid(A(Y0 - 2), box(-W - 2, 2, W + 2, WALL, 1.2, .8), 0, 2, 'edge', 'lo');              // the back
+  solid(axes([-W - 2, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]), box(Y0, 2, Y1, WALL, 1.2, .8), 0, 2, 'edge', 'lo');   // the far side
+  layer('cards');
+  for (let i = 0; i < N; i++) if (i !== HERO) {
+    if (i === HERO + 1) { layer('card'); K.hit('card', card(HERO, st.lift * LIFT, 'hi')); layer('cards'); }
+    card(i, 0, 'mid');
+  }
+  layer('walls');
+  solid(axes([W, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]), box(Y0, 2, Y1, WALL, 1.2, .8), 0, 2, 'edge', 'lo');     // the near side
+  layer('front');
+  solid(A(Y1), box(-W - 4, -1, W + 4, WALL + 6, 2, 1.2), 0, 3, 'edge', 'lo');
+  solid(A(Y1 + 3), box(-10, 20, 10, 28, 1, .6), 0, 0.8, 'edge', 'lo');                     // the label holder, empty
+  const pull = axes([0, Y1 + 3, 14], [1, 0, 0], [0, 0, 1], [0, 1, 0]);
+  solid(pull, [rrect(-8, -2.2, 8, 2.2, 2.2), null], 0, 3, 'edge');                           // the pull
+}
+
+let lift, clickAt = -Infinity;
+createFigure({
+  id: 'card-drawer', name: 'Card drawer', ASSEMBLY, stack: { travel: 26, inRow: 50 }, still: true,
+  style: 'pencil', brand: { color: '#1c1c1c' }, pencil: { paper: 0, boil: false },
+  center: [0, -10, 24], release: 1000, liveAt: 2800,
+  fit: { width: 0.78, height: 0.86, points: () => [
+    [-W - 4, Y0 - 2, 0], [W + 4, Y0 - 2, 0], [-W - 4, Y1 + 4, 0], [W + 4, Y1 + 4, 0],
+    [-W - 4, Y1 + 4, WALL + 6], [W + 4, Y1 + 4, WALL + 6], [-W - 2, Y0 - 2, WALL], [W + 2, Y0 - 2, WALL],
+    [-CARD.x, Y0 + 6 + HERO * STEP, CARD.z1 + CARD.tabH + LIFT], [CARD.x, Y0 + 6 + HERO * STEP, CARD.z1 + CARD.tabH + LIFT],
+  ] },
+  model,
+  state(K) {
+    lift ||= K.spring(0);
+    if (K.REDUCED) return { lift: 0 };
+    if (!K.live) return { lift: Math.round(K.springAt(0.35, 0, K.ht - 1000) * 1000) / 1000 };   // intro: one card is drawn, then settles
+    const since = K.t - clickAt;
+    lift.t = since < HOLD ? 1 + 0.04 * since / HOLD : K.hover === 'card' ? HOVER : 0;   // it keeps rising a hair, so the loop stays awake through the hold
+    K.step(lift, K.dt);
+    return { lift: Math.round(Math.max(-0.05, lift.x) * 1000) / 1000 };
+  },
+  onReplay() { if (lift) lift.x = lift.t = lift.v = 0; clickAt = -Infinity; },
+  HERO: { onHover() {}, onLeave() {}, onClick(id, p, K) { if (K.t - clickAt > HOLD + 600) clickAt = K.t; } },
+});
+</script>
+</body>
+</html>
