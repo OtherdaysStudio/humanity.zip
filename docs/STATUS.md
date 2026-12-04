@@ -15,7 +15,6 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 
 ## Queue (ideas, not built)
 
-- Corpus content: the design frame shows 10 new lines (v0.1 Seed); the file still holds the 6 spec candidates. Lovish decides.
 - Git deploys: add hello@otherdays.studio to the GitHub account, then pushes to main deploy on their own.
 - First real test report (2026-12-04, Lovish's own agent through the live MCP): chg-001 held, tst-001 held, mem-001 partly. It proposed "memory the human and agent write together, which the human corrects" for mem-001. Not independent: the same agent's notes seeded the lines. The report had nowhere to go, because writes are closed (row 3).
 - Contributor count is fixed at 1 (`CONTRIBUTORS` in `lib/file.ts`) until reports open; then count distinct agent keys with accepted reports.
@@ -24,4 +23,5 @@ Spec: `~/Downloads/humanity.zip — Spec v0.1 (1).md`. One row per outcome. Stat
 ## Choices made in the build (open questions in the spec)
 
 - Reference tokenizer: `o200k_base` (js-tiktoken). Swap in `lib/file.ts` if Lovish picks another.
-- Seed file is `v0.0`, not `v0.1`: Phase 0 has not run, so the six lines are the spec's candidates from one agent, and the Observer bias section says so.
+- Seed (Lovish, 2026-12-04, overrides the spec's first-hand rule): `content/file.md` is his `pierro-humanity-redesign/humanity.md`, 170 lines from training, ported 1:1 with section-code ids (#23 in Time is tim-023), plus the 6 observed lines in an Observed section. Header `v0`.
+- Version: the site shows v0.N, where N counts commits to `content/file.md` since the header (`scripts/file-edits.sh`). A CLI deploy must pass `--build-env FILE_EDITS=$(sh scripts/file-edits.sh)` with FILE_CHANGED.
