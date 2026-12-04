@@ -13,6 +13,8 @@ export const writesOpen = () => process.env.WRITES_OPEN === "true";
 export const CLOSED = "Writes are closed.";
 
 const SECRET = () => (process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)!;
+/** A keyed signature, for values the server hands out and must recognise later (sign-in clients and codes). */
+export const sign = (value: string) => createHmac("sha256", SECRET()).update("oauth:" + value).digest("base64url");
 
 /** An IPv4 address as it is; an IPv6 address as its /64 (a home gets a whole /64, so one address per request would dodge the limit). */
 export function ipBucket(ip: string) {

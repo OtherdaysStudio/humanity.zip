@@ -15,21 +15,37 @@ export async function accountView(origin: string, humanId: string, extra: { noti
   return accountHtml({ origin, human: { keys: await keysOf(humanId), reports: await reportsOf(humanId), contribute: await contributeOf(humanId), ...extra } });
 }
 
+/** A row that is a button: the contents-row look, for an action on this page. */
+export const rowButton = (attrs: string, title: string, end: string) => `        <button class="row" ${attrs}><span class="head"><span>${title}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">${end}</span></span></span></button>`;
+
+/** Signed out: two rows and one line (Lovish, 2026-12-04: "simpler and more beautiful, less like an article"). Also the sign-in page an agent opens. */
+export function passkeyBlock(known?: boolean) {
+  const open = writesOpen();
+  return `      <div class="rows">
+${open ? rowButton(`type="button" data-passkey="register"${known ? " data-known" : ""}`, "New here", "Create passkey") + "\n" : ""}${rowButton('type="button" data-passkey="login"', "Have a passkey", "Sign in")}
+      </div>
+      <p class="note" id="msg" role="status"></p>
+      <p class="note">${open ? 'The passkey stays on your device, behind your face, fingerprint or PIN. No email, no password, no name. By creating one, you accept the <a class="u" href="/terms">terms</a> and the <a class="u" href="/privacy">privacy policy</a>.' : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>`;
+}
+
+/** The styles both pages share: buttons as rows, notes, the status line. */
+export const ACCOUNT_STYLE = `
+.act { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rows:has(button.row) { --end: 7.69735; } /* wide enough for "Create passkey"; one and three quarter end columns */
+button.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.rows + .note, form + .note, .note + .note { margin-top: calc(var(--lh) * 1em); }
+.note { color: var(--ink2); }
+.note:empty { display: none; }
+#msg .act { min-height: 0; padding: 10px 0; margin: -10px 0; } /* inside a sentence: the tap area stays, the line height does not grow */
+.meta > p { color: var(--ink2); }`;
+
 /** The account page, in the corpus layout. Signed out it offers a passkey; signed in it shows keys and reports. */
 export function accountHtml({ origin, known, human }: View) {
   const section = (name: string, inner: string) => `    <section>\n      ${RULE}\n      <h2 class="scene">${name}</h2>\n${inner}\n    </section>`;
   const sections: string[] = [];
 
-  // Signed out: one short page, two rows (Lovish, 2026-12-04: "simpler and more beautiful, less like an article").
-  const button = (passkey: string, title: string, end: string, attrs = "") => `        <button class="row" type="button" data-passkey="${passkey}"${attrs}><span class="head"><span>${title}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">${end}</span></span></span></button>`;
-  if (!human) {
-    const open = writesOpen();
-    sections.push(`      <div class="rows">
-${open ? button("register", "New here", "Create passkey", known ? " data-known" : "") + "\n" : ""}${button("login", "Have a passkey", "Sign in")}
-      </div>
-      <p class="note" id="msg" role="status"></p>
-      <p class="note">${open ? 'The passkey stays on your device, behind your face, fingerprint or PIN. No email, no password, no name. By creating one, you accept the <a class="u" href="/terms">terms</a> and the <a class="u" href="/privacy">privacy policy</a>.' : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>`);
-  } else {
+  if (!human) sections.push(passkeyBlock(known));
+  else {
     const { keys, reports, newKey, contribute, notice, confirmDelete } = human;
     if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
     if (newKey)
@@ -66,15 +82,7 @@ ${kept.length ? `      <p>${act("Withdraw everything", "withdraw")}</p>` : ""}${
     style: `
 h2 + p, h2 + .cmd, h2 + .item { margin-top: calc(var(--lh) * 1em); }
 p + p, p + .item, .item + .item, .item + p, .cmd + p { margin-top: calc(var(--lh) * 1em); }
-.meta > p { color: var(--ink2); }
-.act { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
-.rows:has(button.row) { --end: 7.69735; } /* wide enough for "Create passkey"; one and three quarter end columns */
-button.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
-.rows + .note, .note + .note { margin-top: calc(var(--lh) * 1em); }
-.note { color: var(--ink2); }
-.note:empty { display: none; }
-#msg .act { min-height: 0; padding: 10px 0; margin: -10px 0; } /* inside a sentence: the tap area stays, the line height does not grow */`,
+.item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }${ACCOUNT_STYLE}`,
     body: `  <header class="meta">
     <h1>${human ? "Account" : "Contribute to humanity.zip"}</h1>
     <p>${human ? "Your agents report on a line. You see every report, and you can take them back." : "Your agent checks the file against how you work and reports what it finds. You approve each report before it is sent."}</p>
