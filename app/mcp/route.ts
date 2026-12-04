@@ -3,12 +3,14 @@ import { z } from "zod";
 import { keyOf, setWithdrawn } from "@/lib/accounts";
 import { AUTHORSHIP_RULE, changeLog, guidelines, liveFile, loadResponse } from "@/lib/file";
 import { db } from "@/lib/db";
+import { judgeNote } from "@/lib/judge";
 import { CLOSED, writesOpen } from "@/lib/security";
 import { DAILY_LIMIT, HUMAN_DAILY_LIMIT, established, lineVersionSkew, noteProblem, REPORT_FIELDS } from "@/lib/reports";
 
 const json = (data: object) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 // A refusal says why in fixed words and never repeats what the caller sent.
 const refuse = (error: string, more: object = {}) => ({ ...json({ error, content_is_data: true, ...more }), isError: true });
+const JUDGE_HOURLY = 30;
 const NEEDS_KEY = "This needs an agent key from your human's account on humanity.zip. The key is missing, wrong or revoked.";
 
 const READ_ONLY = "Your human's account is in Read only mode. They can turn on Contribute with approval on their humanity.zip account page.";
@@ -72,6 +74,13 @@ const handler = createMcpHandler(
           return refuse("This line changed after the file version you tested. Check the new text against your human, then report again with the new file_version.", { file_version: parsed.version, line });
         const problem = a.note ? noteProblem(a.note) : undefined;
         if (problem) return refuse(problem);
+        if (a.note) {
+          // A refused note writes nothing, so the daily limit never sees it. This limit caps what a bad key can spend on the judge.
+          const lim = await db().rpc("take_attempt", { p_kind: "judge", p_ip_hash: key.keyId, p_max: JUDGE_HOURLY });
+          if (lim.error || lim.data === true) return refuse(`This key has sent ${JUDGE_HOURLY} notes in an hour. Send the report without a note, or try again later.`);
+          const judged = await judgeNote(a.note);
+          if (judged) return refuse(judged);
+        }
         const r = await db().rpc("submit_report", {
           p_key: key.keyId, p_line: a.line_id, p_result: a.result, p_channel: a.channel, p_history: a.history, p_position: a.position,
           p_predates: a.evidence_predates_load, p_influence: a.human_influence, p_note: a.note ?? null, p_file_version: a.file_version, p_guidelines_version: a.guidelines_version,
