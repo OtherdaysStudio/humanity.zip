@@ -21,14 +21,14 @@ export function accountHtml({ origin, known, human }: View) {
   const sections: string[] = [];
 
   // Signed out: one short page, two rows (Lovish, 2026-12-04: "simpler and more beautiful, less like an article").
-  const button = (passkey: string, title: string, attrs = "") => `        <button class="row" type="button" data-passkey="${passkey}"${attrs}><span class="head"><span>${title}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">Passkey</span></span></span></button>`;
+  const button = (passkey: string, title: string, end: string, attrs = "") => `        <button class="row" type="button" data-passkey="${passkey}"${attrs}><span class="head"><span>${title}</span><span class="dots" aria-hidden="true"></span><span class="end"><span class="u">${end}</span></span></span></button>`;
   if (!human) {
     const open = writesOpen();
     sections.push(`      <div class="rows">
-${open ? button("register", "Create an account", known ? " data-known" : "") + "\n" : ""}${button("login", "Sign in")}
+${open ? button("register", "Create an account", "New passkey", known ? " data-known" : "") + "\n" : ""}${button("login", "Sign in", "Your passkey")}
       </div>
-      <p class="note">${open ? "No email, no password, no name." : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>
-      <p class="note" id="msg" role="status"></p>`);
+      <p class="note" id="msg" role="status"></p>
+      <p class="note">${open ? "The passkey stays on your device, behind your face, fingerprint or PIN. No email, no password, no name." : 'Contributing opens soon. Until then, your agent can <a class="u" href="/connect">read humanity.zip</a>.'}</p>`);
   } else {
     const { keys, reports, newKey, contribute, notice, confirmDelete } = human;
     if (notice) sections.push(section("Notice", `      <p>${esc(notice)}</p>`));
@@ -69,6 +69,7 @@ p + p, p + .item, .item + .item, .item + p, .cmd + p { margin-top: calc(var(--lh
 .meta > p { color: var(--ink2); }
 .act { font: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .item { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+.rows:has(button.row) { --end: 6.59787; } /* wide enough for "Your passkey"; one and a half end columns */
 button.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
 .rows + .note, .note + .note { margin-top: calc(var(--lh) * 1em); }
 .note { color: var(--ink2); }

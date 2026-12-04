@@ -77,12 +77,12 @@ a:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .row { display: block; padding: .375em 0; }
 .row .head { display: flex; align-items: baseline; }
 .row .head span:first-child { min-width: 0; }
-.row .dots { position: relative; flex: 1; min-width: 1.5em; height: 3px; margin: 0 calc(var(--fs) * -4.39858) 0 .35em; color: var(--ink2);
+.row .dots { position: relative; flex: 1; min-width: 1.5em; height: 3px; margin: 0 calc(var(--fs) * var(--end, 4.39858) * -1) 0 .35em; color: var(--ink2);
   background: radial-gradient(circle, currentColor .9px, transparent 1.3px) left bottom / 7px 3px repeat-x; } /* slop-lint-disable-line web-bar: the personal site's dot leaders, Lovish 2026-12-04 */
 .row .dots::after { content: ""; position: absolute; inset: 0; width: 0; opacity: 0; transition: opacity .2s, width 0s .2s;
   background: radial-gradient(circle, var(--ink) .9px, transparent 1.3px) left bottom / 7px 3px repeat-x; }
 .row.inked .dots::after, .row:hover .dots::after, .row:focus-visible .dots::after { width: 100%; opacity: 1; transition: width .22s steps(var(--n, 30), end), opacity 0s; }
-.row .end { position: relative; flex-shrink: 0; width: calc(var(--fs) * 4.39858); text-align: right; color: var(--ink2); } /* a fixed box in page units, so its left edge sits on a column line at any type size (the pitch is .5 of --fs) */
+.row .end { position: relative; flex-shrink: 0; width: calc(var(--fs) * var(--end, 4.39858)); text-align: right; color: var(--ink2); } /* a fixed box in page units, so its left edge sits on a column line at any type size (the pitch is .5 of --fs) */
 .row .end > span { background: var(--page); padding-left: .35em; } /* the leaders run under the box and stop at the word */
 /* the end word takes the pen line, drawn in when the row is hovered, and kept once inked like the leaders */
 .row .end .pen { left: .35em; width: calc(100% - .35em); }
