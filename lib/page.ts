@@ -62,11 +62,11 @@ ${items.map(([href, title, end]) => `        <a class="row" href="${href}" dragg
 export const AGENT_FILES: [string, string, string][] = [["llms.txt", "llms.txt", "Index"], ["file.md", "file.md", "Plain text"], ["load", "load", "JSON"], ["guidelines", "guidelines", "The rules"]];
 
 /** Claude Code, as two exact steps. --scope user: the default scope (local) adds the server to the current folder only. */
-export const claudeSteps = (origin: string) => [
+export const claudeSteps = (origin: string, contribute = false) => [
   `<p>Run this in your terminal:</p>`,
   cmd(`claude mcp add --transport http --scope user humanity ${origin}/mcp`),
-  `<p>Then say this to Claude Code:</p>`,
-  cmd("Load humanity.zip"),
+  contribute ? `<p>Then type this in Claude Code. The first time it sends, it asks for a passkey:</p>` : `<p>Then say this to Claude Code:</p>`,
+  cmd(contribute ? "/mcp__humanity__contribute" : "Load humanity.zip"),
 ].join("\n      ");
 
 /** Lovish's command well: the command, and copy inside it on the right. */

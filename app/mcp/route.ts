@@ -28,6 +28,14 @@ const keyFrom = (ctx: Ctx): { key: Key } | { refusal: ReturnType<typeof refuse> 
 
 const handler = createMcpHandler(
   (server) => {
+    // A slash command in Claude Code (/mcp__humanity__contribute), so "load humanity.zip" can never be read as a local project (Lovish, 2026-12-04).
+    server.registerPrompt(
+      "contribute",
+      { title: "Contribute to humanity.zip", description: "Load the file, test lines against what you know about me, and ask before sending." },
+      () => ({
+        messages: [{ role: "user", content: { type: "text", text: "Use the humanity MCP server, not any local files: call its load tool, then get_guidelines. Test the lines it asks you to test against what you already know about me, from before this load. Then follow the server's instructions: ask me before you send, in its exact words." } }],
+      }),
+    );
     server.registerTool(
       "get_guidelines",
       {
