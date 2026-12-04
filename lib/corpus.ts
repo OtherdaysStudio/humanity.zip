@@ -1,10 +1,6 @@
 import { liveFile, TOKENIZER } from "./file";
 
 // Ported 1:1 from placeholder/corpus.html (Lovish's design, 2026-12-04). Only the version, date, count and lines come from the live file.
-const ORN = (flip: boolean) => {
-  const marks = `<image href="assets/fleuron.svg" width="56.3004" height="37.44" transform="matrix(-1 0 0 1 56.3004 0)"/><image href="assets/rule.svg" x="84.546" y="17.5784" width="385.257" height="2.2832"/><image href="assets/fleuron.svg" x="498.0486" width="56.3004" height="37.44"/>`;
-  return `<svg class="orn" viewBox="0 0 554.349 37.44" aria-hidden="true">${flip ? `<g transform="matrix(1 0 0 -1 0 37.44)">${marks}</g>` : marks}</svg>`;
-};
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -25,7 +21,7 @@ export function corpusHtml(changed = process.env.FILE_CHANGED ?? "") {
         : "";
       return `    <section>\n      <h2>${esc(s.name)}</h2>${s.notes.map((t) => `\n      <p>${esc(t)}</p>`).join("")}${ol}\n    </section>`;
     });
-  const body = parts.map((p, i) => `${p}\n    ${ORN(i % 2 === 1)}`).join("\n");
+  const body = parts.join("\n");
   const date = changed ? `\n    <p>Last Updated <time datetime="${changed.slice(0, 10)}">${frameDate(changed)}</time></p>` : "";
 
   return `<!doctype html>
@@ -42,7 +38,7 @@ export function corpusHtml(changed = process.env.FILE_CHANGED ?? "") {
 <script>document.documentElement.classList.add('hold'); // shown once fonts and marks are in place (site.js lets go)</script>
 <link rel="stylesheet" href="site.css">
 <style>
-/* Figma frame 62:83: ornament, 50 px, the version, 50 px, then the parts 100 px apart: lines, ornament, a section, ornament. */
+/* Figma frame 62:83: the version, 50 px, then the parts 100 px apart. The ornament dividers are removed (Lovish, 2026-12-04). */
 article { padding-top: 8.80444em; } /* the frame's column starts 10 px lower than the home page's */
 .meta, .parts { margin-top: 1.38889em; }
 .meta > * + * { margin-top: .27778em; }
@@ -57,7 +53,6 @@ li + li, h2 + ol, h2 + p, p + ol { margin-top: calc(var(--lh) * 1em); }
 <body>
 <main>
 <article>
-  ${ORN(true)}
   <header class="meta">
     <h1>v${esc(parsed.version)} Seed</h1>${date}
     <p>${tokens.toLocaleString("en-GB")} tokens, counted in ${TOKENIZER}</p>
