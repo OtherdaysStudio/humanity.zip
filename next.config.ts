@@ -1,8 +1,9 @@
 import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
 
-const changed = (() => {
-  try { return execSync("git log -1 --format=%cI -- content/file.md").toString().trim(); } catch { return ""; }
+// A build without .git (a CLI deploy of an export) passes the date in FILE_CHANGED.
+const changed = process.env.FILE_CHANGED || (() => {
+  try { return execSync("git log -1 --format=%cI -- content/file.md", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return ""; }
 })();
 
 const config: NextConfig = {
