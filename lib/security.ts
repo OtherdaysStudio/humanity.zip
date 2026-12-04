@@ -14,13 +14,27 @@ export const CLOSED = "Writes are closed.";
 
 const SECRET = () => (process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)!;
 
-/** Counts this attempt, and says whether the caller is over `max` in the last hour. The IP is stored only as a keyed hash. */
+/** An IPv4 address as it is; an IPv6 address as its /64 (a home gets a whole /64, so one address per request would dodge the limit). */
+export function ipBucket(ip: string) {
+  if (!ip.includes(":")) return ip;
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.toLowerCase().split("::");
+  const left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
+  const all = ip.includes("::") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  return all.slice(0, 4).map((h) => h.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
+/** Says whether the caller already made `max` attempts of this kind in the last hour. Only an attempt under the limit is written, so a refused request writes nothing. The IP is stored only as a keyed hash. */
 export async function overLimit(req: Request, kind: string, max: number) {
-  const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "none";
-  const ip_hash = createHmac("sha256", SECRET()).update(ip).digest("hex");
-  await db().from("attempts").insert({ kind, ip_hash });
+  // Only x-real-ip: Vercel sets it, and humanity.zip has no proxy in front. x-forwarded-for can be forged. No trusted IP means no request (the route answers with its generic error).
+  const ip = req.headers.get("x-real-ip");
+  if (!ip) throw new Error("no ip");
+  const ip_hash = createHmac("sha256", SECRET()).update(ipBucket(ip)).digest("hex");
   const r = await db().from("attempts").select("id", { count: "exact", head: true }).eq("kind", kind).eq("ip_hash", ip_hash).gte("at", new Date(Date.now() - 36e5).toISOString());
-  return (r.count ?? 0) > max;
+  if (r.error || (r.count ?? 0) >= max) return true; // fail closed
+  await db().from("attempts").insert({ kind, ip_hash });
+  return false;
 }
 
 /** An HTML response with the site's security headers. Scripts load from 'self' only: there are no inline scripts, so an injected one would not run. */
